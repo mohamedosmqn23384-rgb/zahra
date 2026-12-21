@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6f1">
+    <meta name="description" content="Meet Zahra: a thoughtful space to explore ideas, find a little clarity, and get inspired.">
+    <title>Zahra — a little clarity, whenever you need it</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #242323;
+        --muted: #6c6965;
+        --paper: #f8f6f1;
+        --white: #fffefa;
+        --orange: #e96843;
+        --orange-dark: #bb4728;
+        --peach: #f4c8ad;
+        --line: #e9e4dc;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-decoration: none; }
+      button, input { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+      .topbar {
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 650; letter-spacing: -.05em; }
+      .brand-mark {
+        width: 31px; height: 31px; display: grid; place-items: center;
+        border-radius: 50%; color: white; background: var(--orange);
+        font: 18px var(--serif); font-style: italic;
+      }
+      .nav { display: flex; align-items: center; gap: 34px; color: var(--muted); font-size: 13px; }
+      .nav a:hover { color: var(--ink); }
+      .nav .nav-cta { padding: 11px 17px; border: 1px solid #d8d1c7; border-radius: 999px; color: var(--ink); }
+      .hero {
+        min-height: 570px; padding: 86px 0 74px;
+        display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 40px;
+      }
+      .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--orange-dark); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+      .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+      h1 { max-width: 610px; margin: 22px 0 20px; font: 400 clamp(54px, 7vw, 82px)/.99 var(--serif); letter-spacing: -.065em; }
+      h1 em { color: var(--orange); font-weight: 400; }
+      .hero-copy { max-width: 430px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+      .hero-actions { display: flex; align-items: center; gap: 22px; margin-top: 31px; }
+      .button {
+        min-height: 48px; display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+        padding: 0 21px; border: 0; border-radius: 999px; color: white;
+        background: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+        transition: transform .18s ease, background .18s ease;
+      }
+      .button:hover { transform: translateY(-2px); background: var(--orange-dark); }
+      .text-link { color: var(--muted); font-size: 13px; }
+      .text-link span { padding-left: 5px; color: var(--orange); }
+      .art { position: relative; min-height: 370px; display: grid; place-items: center; }
+      .sun {
+        position: relative; width: min(340px, 76vw); aspect-ratio: 1; border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, #ffe6c8 0, #f8c79e 35%, #ed8a60 72%, #de6747 100%);
+        box-shadow: inset -20px -20px 55px #b8493530, 0 35px 75px #ba694424;
+      }
+      .sun::before, .sun::after { content: ""; position: absolute; border: 1px solid #dc77554a; border-radius: 50%; }
+      .sun::before { inset: -22px; }
+      .sun::after { inset: -43px; border-color: #dc775526; }
+      .sun-letter { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -56%); color: #fff9eb; font: italic 175px/.8 var(--serif); letter-spacing: -.12em; }
+      .float-card {
+        position: absolute; z-index: 1; padding: 14px 17px; border: 1px solid #ffffffb0;
+        border-radius: 14px; background: #fffefaed; box-shadow: 0 12px 35px #49372612;
+        font-size: 12px; line-height: 1.5;
+      }
+      .float-card strong { display: block; margin-bottom: 3px; font-size: 12px; }
+      .float-card.one { top: 32px; right: 0; transform: rotate(3deg); }
+      .float-card.two { bottom: 26px; left: 3px; transform: rotate(-3deg); color: var(--muted); }
+      .tiny-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #72a27c; }
+      .section-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+      .features { padding: 32px 0 95px; border-top: 1px solid var(--line); }
+      .features-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin: 22px 0 30px; }
+      h2 { margin: 0; font: 400 clamp(32px, 4vw, 45px)/1.1 var(--serif); letter-spacing: -.045em; }
+      .features-head p { max-width: 360px; margin: 0 0 3px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+      .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .feature {
+        min-height: 170px; padding: 24px; border: 1px solid var(--line); border-radius: 15px; background: var(--white);
+      }
+      .feature-icon { width: 33px; height: 33px; display: grid; place-items: center; margin-bottom: 25px; border-radius: 10px; color: var(--orange-dark); background: #fbe9df; font-size: 15px; }
+      .feature h3 { margin: 0 0 8px; font: 400 21px var(--serif); letter-spacing: -.025em; }
+      .feature p { max-width: 270px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+      .demo { padding: 84px 0 90px; color: #fffaf3; background: #282724; }
+      .demo-layout { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 70px; }
+      .demo .section-label { color: #e9a98e; }
+      .demo h2 { max-width: 390px; margin: 18px 0; font-size: 48px; }
+      .demo-copy { max-width: 380px; color: #c4c0b9; font-size: 13px; line-height: 1.8; }
+      .demo-note { display: inline-flex; margin-top: 14px; padding: 7px 10px; border: 1px solid #ffffff2a; border-radius: 6px; color: #d3cec5; font-size: 10px; letter-spacing: .03em; }
+      .chat {
+        padding: 22px; border: 1px solid #ffffff22; border-radius: 18px;
+        background: #33322e; box-shadow: 0 18px 60px #00000024;
+      }
+      .chat-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 17px; border-bottom: 1px solid #ffffff19; }
+      .chat-brand { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; }
+      .chat-brand .brand-mark { width: 26px; height: 26px; font-size: 15px; }
+      .demo-tag { color: #c6c1b6; font-size: 10px; }
+      .messages { min-height: 205px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; padding: 20px 0; }
+      .message { max-width: 83%; padding: 12px 14px; border-radius: 12px; background: #41403b; color: #ede9e1; font-size: 12px; line-height: 1.65; }
+      .message.user { align-self: flex-end; color: #272622; background: #f4c8ad; }
+      .message-label { display: block; margin-bottom: 4px; color: #dfa489; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+      .message.user .message-label { color: #6d4738; }
+      .chat-form { display: flex; gap: 9px; padding-top: 13px; border-top: 1px solid #ffffff19; }
+      .chat-form input { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #ffffff21; border-radius: 999px; outline: none; color: white; background: #282724; font-size: 12px; }
+      .chat-form input:focus { border-color: #e99a7c; }
+      .chat-form input::placeholder { color: #aaa59c; }
+      .send { width: 42px; height: 42px; flex: 0 0 auto; border: 0; border-radius: 50%; color: #282724; background: #f4c8ad; font-size: 18px; cursor: pointer; }
+      .chat-hint { margin: 10px 0 0; color: #aaa59c; font-size: 9px; text-align: center; }
+      .footer { padding: 24px 0; }
+      .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .footer .brand { font-size: 15px; }
+      .footer .brand-mark { width: 25px; height: 25px; font-size: 15px; }
+      .footer p { margin: 0; color: var(--muted); font-size: 10px; }
+      :focus-visible { outline: 3px solid #e96843; outline-offset: 3px; }
+
+      @media (max-width: 760px) {
+        .shell { width: min(100% - 36px, 560px); }
+        .topbar { height: 70px; }
+        .nav { gap: 16px; }
+        .nav a:not(.nav-cta) { display: none; }
+        .nav .nav-cta { padding: 9px 13px; font-size: 11px; }
+        .hero { min-height: unset; padding: 63px 0 67px; grid-template-columns: 1fr; gap: 10px; }
+        .hero-copy { font-size: 14px; }
+        .art { min-height: 310px; margin-top: 8px; }
+        .sun { width: min(260px, 65vw); }
+        .sun-letter { font-size: 135px; }
+        .float-card.one { right: 2%; }
+        .float-card.two { left: 1%; }
+        .features { padding-bottom: 65px; }
+        .features-head { display: block; }
+        .features-head p { margin-top: 14px; }
+        .feature-grid { grid-template-columns: 1fr; }
+        .feature { min-height: 145px; }
+        .feature-icon { margin-bottom: 17px; }
+        .demo { padding: 66px 0; }
+        .demo-layout { grid-template-columns: 1fr; gap: 30px; }
+        .demo h2 { font-size: 42px; }
+        .chat { padding: 16px; }
+        .footer-inner { align-items: flex-start; flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="shell topbar">
+      <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#about">The idea</a>
+        <a href="#experience">Try Zahra</a>
+        <a class="nav-cta" href="#experience">Say hello <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="shell hero" id="about">
+        <div>
+          <div class="eyebrow">A thoughtful little corner of the internet</div>
+          <h1>A little clarity,<br>whenever you <em>need it.</em></h1>
+          <p class="hero-copy">Meet Zahra: a warm space for curious questions, fresh ideas, and those moments when you just need a place to start.</p>
+          <div class="hero-actions">
+            <a class="button" href="#experience">Explore the demo <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#how-it-works">Get to know Zahra<span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="art" aria-label="A warm, sun-inspired Zahra illustration">
+          <div class="sun"><span class="sun-letter" aria-hidden="true">z</span></div>
+          <div class="float-card one"><strong><span class="tiny-dot"></span>Here for the little things</strong>Ideas, questions, and what-ifs.</div>
+          <div class="float-card two">Take a breath.<br>Start anywhere.</div>
+        </div>
+      </section>
+
+      <section class="shell features" id="how-it-works">
+        <div class="section-label">A companion for your curiosity</div>
+        <div class="features-head">
+          <h2>Bring a thought.<br>See where it goes.</h2>
+          <p>Zahra is a small beginning: a friendly place to explore, make sense of an idea, or find inspiration for your next step.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">✳</div>
+            <h3>Untangle a thought</h3>
+            <p>Start with whatever is on your mind. There’s no perfect way to ask.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">↗</div>
+            <h3>Find a fresh angle</h3>
+            <p>Turn a passing “what if?” into a new perspective or a place to begin.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">♡</div>
+            <h3>Make it your own</h3>
+            <p>A personal project, made with care. More good things can grow from here.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="demo" id="experience">
+        <div class="shell demo-layout">
+          <div>
+            <div class="section-label">A first hello</div>
+            <h2>Curiosity looks good on you.</h2>
+            <p class="demo-copy">Try the little interactive preview. It’s a friendly demo of the experience—not a connected AI service yet.</p>
+            <span class="demo-note">Preview mode · Messages stay in this page</span>
+          </div>
+          <div class="chat" aria-label="Zahra interactive demo">
+            <div class="chat-top">
+              <div class="chat-brand"><span class="brand-mark" aria-hidden="true">z</span>Zahra</div>
+              <span class="demo-tag">interactive preview</span>
+            </div>
+            <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
+              <div class="message"><span class="message-label">Zahra · preview</span>Hi, I’m Zahra. What’s something you’ve been curious about lately?</div>
+            </div>
+            <form class="chat-form" id="chat-form">
+              <label class="sr-only" for="chat-input">Your message</label>
+              <input id="chat-input" name="message" maxlength="240" autocomplete="off" placeholder="Type a thought to try the demo…" required>
+              <button class="send" type="submit" aria-label="Send message">↑</button>
+            </form>
+            <p class="chat-hint">This preview uses a few friendly sample replies. Don’t share private information.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <div class="footer-inner">
+        <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
+        <p>Made with care. A little beginning by Mohamed.</p>
+        <p>© <span id="year"></span> Zahra</p>
+      </div>
+    </footer>
+    <style>.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+    <script>
+      const form = document.querySelector("#chat-form");
+      const input = document.querySelector("#chat-input");
+      const messages = document.querySelector("#messages");
+      document.querySelector("#year").textContent = new Date().getFullYear();
+
+      function makeMessage(text, speaker) {
+        const message = document.createElement("div");
+        message.className = `message${speaker === "You" ? " user" : ""}`;
+        const label = document.createElement("span");
+        label.className = "message-label";
+        label.textContent = speaker;
+        const content = document.createElement("span");
+        content.textContent = text;
+        message.append(label, content);
+        return message;
+      }
+
+      function replyTo(text) {
+        const lower = text.toLowerCase();
+        if (/\b(hello|hi|hey|hiya)\b/.test(lower)) {
+          return "Hello! I’m glad you stopped by. What would you like to explore today?";
+        }
+        if (/\b(idea|create|make|write|story|design)\b/.test(lower)) {
+          return "That sounds like a lovely place to begin. What’s one small detail you already know you want?";
+        }
+        if (/\b(help|stuck|start|where)\b/.test(lower)) {
+          return "Let’s make it smaller: what’s one thing you know so far, even if it feels tiny?";
+        }
+        if (/\b(thank|thanks)\b/.test(lower)) {
+          return "You’re very welcome. Keep following that curiosity—you’re onto something.";
+        }
+        return "Interesting thought. What part of it feels most important to you right now?";
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        messages.append(makeMessage(text, "You"));
+        input.value = "";
+        messages.append(makeMessage(replyTo(text), "Zahra · preview"));
+        messages.scrollTop = messages.scrollHeight;
+        input.focus();
+      });
+    </script>
+  </body>
+</html>

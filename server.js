@@ -10,9 +10,11 @@ const apiBase = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").rep
 const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
 const ollamaUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
 const ollamaModel = process.env.OLLAMA_MODEL || "qwen2.5:3b";
-
-app.use(express.json({ limit: "100kb" }));
-app.use(express.static(__dirname));
+const maxMessages = 20;
+const maxMessageLength = 1000;
+const rateLimitWindowMs = 60_000;
+const rateLimitRequests = 20;
+const requestsByIp = new Map();
 
 const systemPrompt =
   "You are Zahra, a warm, thoughtful, concise AI companion. Listen carefully, " +
@@ -20,108 +22,136 @@ const systemPrompt =
   "one clarifying question when needed. Be honest about uncertainty. Do not claim " +
   "to have feelings or access to private information.";
 
-function localFallback(text) {
-  const lower = text.toLowerCase();
-  if (/\b(hello|hi|hey)\b/.test(lower)) {
-    return "Hello. I’m here with you. What would you like to talk through?";
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "25kb" }));
+
+app.use("/api", (request, response, next) => {
+  const now = Date.now();
+  const ip = request.ip || request.socket.remoteAddress || "unknown";
+  const current = requestsByIp.get(ip);
+  if (!current || now - current.startedAt >= rateLimitWindowMs) {
+    requestsByIp.set(ip, { startedAt: now, count: 1 });
+    return next();
   }
-  if (/\b(stressed|anxious|worried|sad)\b/.test(lower)) {
-    return "I’m sorry this feels heavy. Start by naming the main worry in one sentence, then take one slow breath and choose the smallest next step you can handle today.";
+  if (current.count >= rateLimitRequests) {
+    response.set("Retry-After", String(Math.ceil((rateLimitWindowMs - (now - current.startedAt)) / 1000)));
+    return response.status(429).json({ error: "Too many messages. Please wait a moment and try again." });
   }
-  if (/\b(advice|help|stuck|decision)\b/.test(lower)) {
-    return "Let’s make the decision manageable. List the options, the result you want, and what you are willing to trade. Then compare the next step that gives you the most useful information.";
+  current.count += 1;
+  next();
+});
+
+const cleanupRateLimit = setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of requestsByIp) {
+    if (now - entry.startedAt >= rateLimitWindowMs) requestsByIp.delete(ip);
   }
-  if (/\b(idea|create|make|write|story|design)\b/.test(lower)) {
-    return "Let’s begin with a small clear brief: the goal, the audience, and one feeling you want it to create. Tell me those three things and we’ll shape the idea.";
+}, rateLimitWindowMs);
+cleanupRateLimit.unref();
+
+async function ollamaStatus() {
+  try {
+    const response = await fetch(`${ollamaUrl}/api/tags`, { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return false;
+    const data = await response.json();
+    return Array.isArray(data.models) && data.models.some((item) => item.name === ollamaModel || item.name?.startsWith(`${ollamaModel}:`));
+  } catch {
+    return false;
   }
-  if (/\b(thank|thanks)\b/.test(lower)) {
-    return "You’re welcome. I’m glad we could work through it. Is there anything you’d like me to clarify?";
-  }
-  return "I can help with that. Please tell me a little more about what you want to achieve and any important details or constraints.";
 }
 
 app.get("/api/health", async (_request, response) => {
-  let localReady = false;
-  if (!apiKey) {
-    try {
-      const ollamaResponse = await fetch(`${ollamaUrl}/api/tags`);
-      localReady = ollamaResponse.ok;
-    } catch {
-      localReady = false;
-    }
-  }
-  response.json({
-    ready: Boolean(apiKey) || localReady,
-    provider: apiKey ? "cloud" : localReady ? "local" : "fallback"
-  });
+  if (apiKey) return response.json({ ready: true, provider: "cloud" });
+  const localReady = await ollamaStatus();
+  response.json({ ready: localReady, provider: localReady ? "local" : "not_configured" });
 });
 
 app.post("/api/chat", async (request, response) => {
-  const messages = Array.isArray(request.body.messages)
-    ? request.body.messages
-        .filter((item) => item && (item.role === "user" || item.role === "assistant"))
-        .filter((item) => typeof item.content === "string")
-        .slice(-20)
-    : [];
+  const messages = request.body?.messages;
+  if (!Array.isArray(messages)) {
+    return response.status(400).json({ error: "Please send a conversation to Zahra." });
+  }
 
-  const lastUserMessage = [...messages].reverse().find((item) => item.role === "user");
-  if (!lastUserMessage) {
+  const safeMessages = messages
+    .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+    .filter((item) => typeof item.content === "string")
+    .slice(-maxMessages)
+    .map((item) => ({ role: item.role, content: item.content.trim().slice(0, maxMessageLength) }));
+  const lastUserMessage = [...safeMessages].reverse().find((item) => item.role === "user");
+  if (!lastUserMessage?.content) {
     return response.status(400).json({ error: "Please enter a message." });
   }
 
+  if (!apiKey && !(await ollamaStatus())) {
+    return response.status(503).json({
+      error: "Zahra’s AI is not connected yet. Add an OpenAI API key in the server’s environment settings."
+    });
+  }
+
   try {
-    if (!apiKey) {
-      try {
-        const ollamaResponse = await fetch(`${ollamaUrl}/api/chat`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: ollamaModel,
-            stream: false,
-            messages: [{ role: "system", content: systemPrompt }, ...messages]
-          })
-        });
-        const ollamaData = await ollamaResponse.json();
-        if (ollamaResponse.ok) {
-          const reply = ollamaData?.message?.content?.trim();
-          if (reply) return response.json({ reply, provider: "local" });
-        }
-      } catch {
-        // Use the built-in fallback only when Ollama is unavailable.
-      }
-      return response.json({
-        reply: localFallback(lastUserMessage.content),
-        fallback: true
+    let aiResponse;
+    let provider;
+    if (apiKey) {
+      provider = "cloud";
+      aiResponse = await fetch(`${apiBase}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.7,
+          messages: [{ role: "system", content: systemPrompt }, ...safeMessages]
+        }),
+        signal: AbortSignal.timeout(30_000)
+      });
+    } else {
+      provider = "local";
+      aiResponse = await fetch(`${ollamaUrl}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: ollamaModel,
+          stream: false,
+          messages: [{ role: "system", content: systemPrompt }, ...safeMessages]
+        }),
+        signal: AbortSignal.timeout(30_000)
       });
     }
 
-    const aiResponse = await fetch(`${apiBase}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.7,
-        messages: [{ role: "system", content: systemPrompt }, ...messages]
-      })
-    });
-
     const data = await aiResponse.json();
     if (!aiResponse.ok) {
-      const providerMessage = data?.error?.message || "The AI provider returned an error.";
-      return response.status(502).json({ error: providerMessage });
+      const providerMessage = data?.error?.message || data?.error || "The AI provider returned an error.";
+      return response.status(502).json({ error: String(providerMessage).slice(0, 300) });
     }
 
-    const reply = data?.choices?.[0]?.message?.content?.trim();
-    if (!reply) {
-      return response.status(502).json({ error: "The AI provider returned an empty response." });
-    }
-    return response.json({ reply });
+    const reply = (provider === "cloud"
+      ? data?.choices?.[0]?.message?.content
+      : data?.message?.content)?.trim();
+    if (!reply) return response.status(502).json({ error: "The AI provider returned an empty response." });
+    return response.json({ reply, provider });
   } catch (error) {
-    return response.status(502).json({ error: "Zahra could not reach the AI provider." });
+    const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+    return response.status(timedOut ? 504 : 502).json({
+      error: timedOut ? "Zahra took too long to respond. Please try again." : "Zahra could not reach the AI provider."
+    });
   }
+});
+
+app.use((error, _request, response, _next) => {
+  if (error.type === "entity.too.large") {
+    return response.status(413).json({ error: "That message is too long. Please shorten it and try again." });
+  }
+  if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+    return response.status(400).json({ error: "The message was not valid JSON." });
+  }
+  console.error("Request failed:", error.message);
+  return response.status(500).json({ error: "Something went wrong. Please try again." });
+});
+
+app.use("/api", (_request, response) => {
+  response.status(404).json({ error: "That API endpoint does not exist." });
 });
 
 app.get("*", (_request, response) => {

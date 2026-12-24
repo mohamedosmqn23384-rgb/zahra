@@ -117,6 +117,7 @@
       .messages { min-height: 205px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; padding: 20px 0; }
       .message { max-width: 83%; padding: 12px 14px; border-radius: 12px; background: #41403b; color: #ede9e1; font-size: 12px; line-height: 1.65; }
       .message.user { align-self: flex-end; color: #272622; background: #f4c8ad; }
+      .message.error { border: 1px solid #d88970; color: #ffe0d5; }
       .message-label { display: block; margin-bottom: 4px; color: #dfa489; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
       .message.user .message-label { color: #6d4738; }
       .chat-form { display: flex; gap: 9px; padding-top: 13px; border-top: 1px solid #ffffff19; }
@@ -220,7 +221,7 @@
           <div>
             <div class="section-label">A first hello</div>
             <h2>Curiosity looks good on you.</h2>
-            <p class="demo-copy">Ask a question, untangle a problem, or get a fresh perspective. Zahra will answer through a real AI model when the server is configured.</p>
+            <p class="demo-copy">Ask questions, get practical advice, or explore an idea with Zahra. Connect an OpenAI key to give her a real AI brain.</p>
             <span class="demo-note" id="demo-status">Connecting to Zahra…</span>
           </div>
           <div class="chat" aria-label="Zahra interactive demo">
@@ -268,6 +269,12 @@
         return message;
       }
 
+      function makeErrorMessage(text) {
+        const message = makeMessage(text, "Zahra");
+        message.classList.add("error");
+        return message;
+      }
+
       const conversation = [];
       const sendButton = form.querySelector(".send");
       const chatStatus = document.querySelector("#chat-status");
@@ -281,15 +288,15 @@
             ? "local AI ready"
             : status.provider === "cloud"
               ? "cloud AI ready"
-              : "demo fallback";
+              : "AI setup needed";
           demoStatus.textContent = status.provider === "local"
             ? "Local brain connected · Conversations stay on this machine"
             : status.provider === "cloud"
               ? "AI connected · Messages sent to the configured provider"
-              : "Start Ollama with a model for Zahra’s own brain";
+              : "Add an OpenAI API key in the hosting service’s environment settings";
         } catch {
           chatStatus.textContent = "offline";
-          demoStatus.textContent = "Start Zahra with npm start before chatting";
+          demoStatus.textContent = "Zahra’s server is offline. Please try again later.";
         }
       }
 
@@ -299,7 +306,6 @@
         if (!text) return;
         messages.append(makeMessage(text, "You"));
         input.value = "";
-        conversation.push({ role: "user", content: text });
         sendButton.disabled = true;
         input.disabled = true;
         chatStatus.textContent = "thinking";
@@ -311,20 +317,22 @@
           const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages: conversation })
+            body: JSON.stringify({ messages: [...conversation, { role: "user", content: text }] })
           });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "Zahra could not respond.");
           typing.remove();
           messages.append(makeMessage(data.reply, "Zahra"));
+          conversation.push({ role: "user", content: text });
           conversation.push({ role: "assistant", content: data.reply });
+          chatStatus.textContent = data.provider === "local" ? "local AI ready" : "cloud AI ready";
         } catch (error) {
           typing.remove();
-          messages.append(makeMessage(error.message, "Zahra"));
+          messages.append(makeErrorMessage(error.message));
+          chatStatus.textContent = "could not connect";
         } finally {
           sendButton.disabled = false;
           input.disabled = false;
-          chatStatus.textContent = "ready";
           messages.scrollTop = messages.scrollHeight;
           input.focus();
         }

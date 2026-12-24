@@ -2,7 +2,7 @@
 
 Zahra is a warm, welcoming conversational assistant for curiosity, advice, and information.
 
-The site uses a Node.js chat API and can run with an Ollama model as Zahra’s local brain. It can also use OpenAI or a compatible chat-completions provider. Until one is configured, it uses a small built-in fallback response system.
+Zahra is a real AI chat app. The Node.js server connects to OpenAI (or an OpenAI-compatible provider); it can also use a local Ollama model. No fake sample responses are shown when a provider is missing or unavailable.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ Zahra automatically checks Ollama at `http://127.0.0.1:11434`. To use another lo
 OLLAMA_MODEL=llama3.2:3b OLLAMA_URL=http://127.0.0.1:11434 npm start
 ```
 
-### Optional cloud provider
+### Connect OpenAI
 
 Create an API key at https://platform.openai.com/api-keys, copy `.env.example` to `.env`, replace the placeholder, and start:
 
@@ -40,6 +40,12 @@ cp .env.example .env
 npm start
 ```
 
-## Publish
+## Deploy the live website
 
-The GitHub Actions workflow in `.github/workflows/pages.yml` deploys the site to GitHub Pages when changes are pushed to `main`. Enable GitHub Pages for this repository with **Build and deployment → GitHub Actions** in the repository settings.
+This app needs a Node.js host; GitHub Pages only serves static files and cannot run Zahra’s chat API. The included `render.yaml` configures a Render web service:
+
+1. In Render, choose **New → Blueprint** and connect this repository.
+2. Set `OPENAI_API_KEY` when Render asks for the secret. Never commit the key or put it in browser code.
+3. Deploy. Render builds with `npm ci`, starts the Node server, and uses `/api/health` for its health check.
+
+OpenAI API usage may require billing and is separate from a ChatGPT subscription.

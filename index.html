@@ -220,23 +220,23 @@
           <div>
             <div class="section-label">A first hello</div>
             <h2>Curiosity looks good on you.</h2>
-            <p class="demo-copy">Try the little interactive preview. It’s a friendly demo of the experience—not a connected AI service yet.</p>
-            <span class="demo-note">Preview mode · Messages stay in this page</span>
+            <p class="demo-copy">Ask a question, untangle a problem, or get a fresh perspective. Zahra will answer through a real AI model when the server is configured.</p>
+            <span class="demo-note" id="demo-status">Connecting to Zahra…</span>
           </div>
           <div class="chat" aria-label="Zahra interactive demo">
             <div class="chat-top">
               <div class="chat-brand"><span class="brand-mark" aria-hidden="true">z</span>Zahra</div>
-              <span class="demo-tag">interactive preview</span>
+              <span class="demo-tag" id="chat-status">connecting</span>
             </div>
             <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
-              <div class="message"><span class="message-label">Zahra · preview</span>Hi, I’m Zahra. What’s something you’ve been curious about lately?</div>
+              <div class="message"><span class="message-label">Zahra</span>Hi, I’m Zahra. What would you like help with today?</div>
             </div>
             <form class="chat-form" id="chat-form">
               <label class="sr-only" for="chat-input">Your message</label>
-              <input id="chat-input" name="message" maxlength="240" autocomplete="off" placeholder="Type a thought to try the demo…" required>
+              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra for advice or information…" required>
               <button class="send" type="submit" aria-label="Send message">↑</button>
             </form>
-            <p class="chat-hint">This preview uses a few friendly sample replies. Don’t share private information.</p>
+            <p class="chat-hint">Zahra can make mistakes. Don’t share passwords or private information.</p>
           </div>
         </div>
       </section>
@@ -268,33 +268,69 @@
         return message;
       }
 
-      function replyTo(text) {
-        const lower = text.toLowerCase();
-        if (/\b(hello|hi|hey|hiya)\b/.test(lower)) {
-          return "Hello! I’m glad you stopped by. What would you like to explore today?";
+      const conversation = [];
+      const sendButton = form.querySelector(".send");
+      const chatStatus = document.querySelector("#chat-status");
+      const demoStatus = document.querySelector("#demo-status");
+
+      async function checkStatus() {
+        try {
+          const response = await fetch("/api/health");
+          const status = await response.json();
+          chatStatus.textContent = status.provider === "local"
+            ? "local AI ready"
+            : status.provider === "cloud"
+              ? "cloud AI ready"
+              : "demo fallback";
+          demoStatus.textContent = status.provider === "local"
+            ? "Local brain connected · Conversations stay on this machine"
+            : status.provider === "cloud"
+              ? "AI connected · Messages sent to the configured provider"
+              : "Start Ollama with a model for Zahra’s own brain";
+        } catch {
+          chatStatus.textContent = "offline";
+          demoStatus.textContent = "Start Zahra with npm start before chatting";
         }
-        if (/\b(idea|create|make|write|story|design)\b/.test(lower)) {
-          return "That sounds like a lovely place to begin. What’s one small detail you already know you want?";
-        }
-        if (/\b(help|stuck|start|where)\b/.test(lower)) {
-          return "Let’s make it smaller: what’s one thing you know so far, even if it feels tiny?";
-        }
-        if (/\b(thank|thanks)\b/.test(lower)) {
-          return "You’re very welcome. Keep following that curiosity—you’re onto something.";
-        }
-        return "Interesting thought. What part of it feels most important to you right now?";
       }
 
-      form.addEventListener("submit", (event) => {
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const text = input.value.trim();
         if (!text) return;
         messages.append(makeMessage(text, "You"));
         input.value = "";
-        messages.append(makeMessage(replyTo(text), "Zahra · preview"));
+        conversation.push({ role: "user", content: text });
+        sendButton.disabled = true;
+        input.disabled = true;
+        chatStatus.textContent = "thinking";
+        const typing = makeMessage("Thinking…", "Zahra");
+        messages.append(typing);
         messages.scrollTop = messages.scrollHeight;
-        input.focus();
+
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: conversation })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Zahra could not respond.");
+          typing.remove();
+          messages.append(makeMessage(data.reply, "Zahra"));
+          conversation.push({ role: "assistant", content: data.reply });
+        } catch (error) {
+          typing.remove();
+          messages.append(makeMessage(error.message, "Zahra"));
+        } finally {
+          sendButton.disabled = false;
+          input.disabled = false;
+          chatStatus.textContent = "ready";
+          messages.scrollTop = messages.scrollHeight;
+          input.focus();
+        }
       });
+
+      checkStatus();
     </script>
   </body>
 </html>

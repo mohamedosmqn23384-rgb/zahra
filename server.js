@@ -204,9 +204,9 @@ app.post("/api/chat", async (request, response) => {
         // Groq's built-in browser search is opt-in because it can incur model/tool usage charges.
         useGroqBrowserSearch = true;
       } else {
-        return response.status(503).json({
-          error: "Live web search is not enabled yet. Zahra does not need a URL; her search provider must be connected and enabled."
-        });
+        // Keep ordinary chat available when live search is not configured.
+        // The model must be transparent and must not present guesses as current facts.
+        webContext = "\n\nLIVE WEB SEARCH IS NOT CONFIGURED. You have not searched the internet for this request. Do not invent current facts, dates, prices, news, weather, sources, or URLs. Tell the user plainly that you cannot verify live information right now, then offer useful general guidance if possible.";
       }
     }
     if (apiKey) {

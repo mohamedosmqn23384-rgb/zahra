@@ -5,14 +5,16 @@ const path = require("path");
 
 const app = express();
 const port = Number(process.env.PORT || 4173);
-const groqApiKey = process.env.GROQ_API_KEY;
-const apiKey = groqApiKey || process.env.OPENAI_API_KEY;
+const configuredOpenAiKey = process.env.OPENAI_API_KEY;
+const groqApiKey = process.env.GROQ_API_KEY || (configuredOpenAiKey?.startsWith("gsk_") ? configuredOpenAiKey : undefined);
+const apiKey = groqApiKey || configuredOpenAiKey;
+const configuredOpenAiBase = process.env.OPENAI_BASE_URL || "";
 const apiBase = (groqApiKey
   ? (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1")
-  : (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1")).replace(/\/$/, "");
+  : (/api\\.groq\\.com/i.test(configuredOpenAiBase) ? "https://api.openai.com/v1" : (configuredOpenAiBase || "https://api.openai.com/v1"))).replace(/\\/$/, "");
 const model = groqApiKey
   ? (process.env.GROQ_MODEL || "openai/gpt-oss-120b")
-  : (process.env.OPENAI_MODEL || "gpt-4o-mini");
+  : (/api\\.groq\\.com/i.test(configuredOpenAiBase) ? "gpt-4o-mini" : (process.env.OPENAI_MODEL || "gpt-4o-mini"));
 
 const tavilyApiKey = process.env.TAVILY_API_KEY;
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
@@ -149,8 +151,21 @@ async function ollamaStatus() {
 app.get("/api/health", async (_request, response) => {
   response.set("Cache-Control", "no-store");
   if (apiKey) {
-    // A configured key is not proof that the provider accepts it.
-    return response.json({ app: "online", ai: "configured", provider: "cloud_configured", web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured" });
+    // Verify that the configured credential is accepted before telling visitors AI is connected.
+    try {
+      const probe = await fetch(`${apiBase}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!probe.ok) {
+        console.error("AI provider health check failed:", probe.status);
+        return response.json({ app: "online", ai: "provider_error", provider: "not_configured", web_search: "not_configured" });
+      }
+      return response.json({ app: "online", ai: "ready", provider: "cloud_configured", web_search: groqBrowserSearchEnabled ? "configured" : (tavilyApiKey ? "configured" : "not_configured") });
+    } catch (error) {
+      console.error("AI provider health check could not complete:", error.message);
+      return response.json({ app: "online", ai: "provider_unreachable", provider: "not_configured", web_search: "not_configured" });
+    }
   }
   const localReady = await ollamaStatus();
   response.json({

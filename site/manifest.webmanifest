@@ -1,13 +1,15 @@
 {
   "id": "./",
-  "name": "Zahra AI",
+  "name": "Zahra AI — Your thoughtful AI companion",
   "short_name": "Zahra",
-  "description": "A warm, conversational AI assistant.",
+  "description": "Ask, learn, create and explore with Zahra AI.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f8f6f1",
   "theme_color": "#f8f6f1",
+  "categories": ["productivity", "education", "utilities"],
   "icons": [
     {
       "src": "./icon.svg",

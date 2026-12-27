@@ -433,9 +433,7 @@
         input.value = "";
         sendButton.disabled = true;
         input.disabled = true;
-        chatStatus.textContent = "thinking";
-        const typing = makeMessage("Thinking…", "Zahra");
-        messages.append(typing);
+        chatStatus.textContent = "replying…";
         messages.scrollTop = messages.scrollHeight;
 
         try {
@@ -446,7 +444,6 @@
           });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "Zahra could not respond.");
-          typing.remove();
           messages.append(makeMessage(data.reply, "Zahra"));
           conversation.push({ role: "user", content: text });
           conversation.push({ role: "assistant", content: data.reply });
@@ -455,7 +452,6 @@
           saveConversation();
           chatStatus.textContent = data.provider === "local" ? "local AI ready" : "cloud AI ready";
         } catch (error) {
-          typing.remove();
           messages.append(makeErrorMessage(error.message));
           chatStatus.textContent = "could not connect";
         } finally {

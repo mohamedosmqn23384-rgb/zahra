@@ -385,13 +385,33 @@
         recognition.onend = () => { voiceInput.textContent = "Use voice"; };
         recognition.start();
       });
+      function chooseZahraEnglishVoice() {
+        const voices = window.speechSynthesis?.getVoices?.() || [];
+        const preferredLocales = ["en-KE", "en-ZA", "en-NG", "en-GH", "en-ZW", "en-UG", "en-TZ"];
+        for (const locale of preferredLocales) {
+          const match = voices.find((voice) => voice.lang?.toLowerCase() === locale.toLowerCase());
+          if (match) return match;
+        }
+        const africanEnglish = voices.find((voice) =>
+          /^en-(ke|za|ng|gh|zw|ug|tz)(-|$)/i.test(voice.lang || "")
+        );
+        if (africanEnglish) return africanEnglish;
+        return voices.find((voice) => /^en-GB/i.test(voice.lang || "")) ||
+          voices.find((voice) => /^en/i.test(voice.lang || "")) || null;
+      }
       voiceOutput.addEventListener("click", () => {
         if (!lastReply || !("speechSynthesis" in window)) { chatStatus.textContent = "No reply to read aloud"; return; }
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(lastReply);
-        utterance.lang = "en-GB";
-        utterance.rate = 0.92;
-        utterance.pitch = 1.04;
+        const voice = chooseZahraEnglishVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || "en-GB";
+        } else {
+          utterance.lang = "en-GB";
+        }
+        utterance.rate = 0.9;
+        utterance.pitch = 1.08;
         window.speechSynthesis.speak(utterance);
       });
       clearChat.addEventListener("click", () => {

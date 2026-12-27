@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Zahra AI",
+  "short_name": "Zahra",
+  "description": "A warm, conversational AI assistant.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f6f1",
+  "theme_color": "#f8f6f1",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -318,6 +318,7 @@
       }
       const voiceInput = document.querySelector("#voice-input");
       const voiceOutput = document.querySelector("#voice-output");
+      if (!("speechSynthesis" in window)) voiceOutput.disabled = true;
       const clearChat = document.querySelector("#clear-chat");
       const savedMemoryInput = document.querySelector("#saved-memory");
       const saveMemoryButton = document.querySelector("#save-memory");
@@ -336,7 +337,7 @@
           memoryStatus.textContent = savedMemory ? "Your notes are saved on this device." : "Your notes are cleared.";
         } catch { memoryStatus.textContent = "Could not save notes in this browser."; }
       });
-      let lastReply = "";
+      let lastReply = [...conversation].reverse().find((item) => item.role === "assistant")?.content || "";
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Recognition) voiceInput.disabled = true;
       voiceInput.addEventListener("click", () => {

@@ -61,9 +61,17 @@ async function ollamaStatus() {
 }
 
 app.get("/api/health", async (_request, response) => {
-  if (apiKey) return response.json({ ready: true, provider: "cloud" });
+  response.set("Cache-Control", "no-store");
+  if (apiKey) {
+    // A configured key is not proof that the provider accepts it.
+    return response.json({ app: "online", ai: "configured", provider: "cloud_configured" });
+  }
   const localReady = await ollamaStatus();
-  response.json({ ready: localReady, provider: localReady ? "local" : "not_configured" });
+  response.json({
+    app: "online",
+    ai: localReady ? "ready" : "not_configured",
+    provider: localReady ? "local" : "not_configured"
+  });
 });
 
 app.post("/api/chat", async (request, response) => {

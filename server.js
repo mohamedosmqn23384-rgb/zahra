@@ -41,7 +41,7 @@ async function searchTheWeb(query) {
     title: String(item.title || "Web result").slice(0, 200),
     url: String(item.url || "").slice(0, 1000),
     content: String(item.content || "").slice(0, 1200)
-  })).filter((item) => /^https?:\/\//i.test(item.url));
+  })).filter((item) => item.url.startsWith("https://") || item.url.startsWith("http://"));
 }
 
 const ollamaUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");

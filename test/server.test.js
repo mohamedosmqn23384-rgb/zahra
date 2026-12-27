@@ -94,4 +94,12 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
   assert.equal(upstreamRequest.body.model, "test-model");
   assert.equal(upstreamRequest.body.messages[0].role, "system");
   assert.equal(upstreamRequest.body.messages.at(-1).content, "How can I focus?");
+
+  const currentQuestion = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "What is the latest news today?" }] })
+  });
+  assert.equal(currentQuestion.status, 200, "chat should remain available when live search is not configured");
+  assert.match(upstreamRequest.body.messages[0].content, /LIVE WEB SEARCH IS NOT CONFIGURED/);
 });

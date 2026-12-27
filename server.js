@@ -150,14 +150,14 @@ app.get("/api/health", async (_request, response) => {
   response.set("Cache-Control", "no-store");
   if (apiKey) {
     // A configured key is not proof that the provider accepts it.
-    return response.json({ app: "online", ai: "configured", provider: "cloud_configured", web_search: tavilyApiKey ? "configured" : "not_configured" });
+    return response.json({ app: "online", ai: "configured", provider: "cloud_configured", web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured" });
   }
   const localReady = await ollamaStatus();
   response.json({
     app: "online",
     ai: localReady ? "ready" : "not_configured",
     provider: localReady ? "local" : "not_configured",
-    web_search: tavilyApiKey ? "configured" : "not_configured"
+    web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured"
   });
 });
 

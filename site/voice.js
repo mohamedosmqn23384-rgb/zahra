@@ -37,7 +37,8 @@
   stop.addEventListener("click", () => window.speechSynthesis?.cancel());
   tools.append(stop);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const mic = document.querySelector("#voice-input");
+  let mic = document.querySelector("#voice-input");
+  if (mic) { const fresh = mic.cloneNode(true); mic.replaceWith(fresh); mic = fresh; }
   if (mic && Recognition) {
     mic.textContent = "Speak to Zahra";
     mic.addEventListener("click", () => {
@@ -68,8 +69,8 @@
     const voice = chooseVoice(utterance.lang); if (voice) utterance.voice = voice;
     window.speechSynthesis.speak(utterance);
   }
-  const read = document.querySelector("#voice-output");
-  if (read) {
+  let read = document.querySelector("#voice-output");
+  if (read) { const fresh = read.cloneNode(true); read.replaceWith(fresh); read = fresh;
     read.textContent = "Read last reply";
     read.addEventListener("click", () => {
       const replies = [...messages.querySelectorAll(".message:not(.user)")];
@@ -77,12 +78,9 @@
       if (last) speak(last.textContent.replace("Zahra","").trim(), language.value);
     });
   }
-  let previousCount = messages.children.length;
-  const observer = new MutationObserver(() => {
-    const current = messages.children.length;
-    if (current <= previousCount) { previousCount = current; return; }
-    const added = [...messages.children].slice(previousCount); previousCount = current;
+  const observer = new MutationObserver(records => {
     if (!auto.checked) return;
+    const added = records.flatMap(record => [...record.addedNodes]).filter(node => node.nodeType === 1);
     const reply = added.reverse().find(el => el.classList.contains("message") && !el.classList.contains("user") && !el.classList.contains("error") && !el.textContent.trim().startsWith("Thinking"));
     if (reply) speak(reply.textContent.replace("Zahra","").trim(), language.value);
   });

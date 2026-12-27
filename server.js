@@ -53,6 +53,16 @@ IDENTITY AND LIMITS
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "25kb" }));
 
+// Public static frontend is hosted separately on Render's CDN.
+// The API uses no cookie-based authentication, so allow browser requests from the public frontend.
+app.use("/api", (request, response, next) => {
+  response.set("Access-Control-Allow-Origin", "*");
+  response.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  response.set("Access-Control-Allow-Headers", "Content-Type");
+  if (request.method === "OPTIONS") return response.sendStatus(204);
+  next();
+});
+
 app.use("/api", (request, response, next) => {
   const now = Date.now();
   const ip = request.ip || request.socket.remoteAddress || "unknown";

@@ -11,10 +11,10 @@ const apiKey = groqApiKey || configuredOpenAiKey;
 const configuredOpenAiBase = process.env.OPENAI_BASE_URL || "";
 const apiBase = (groqApiKey
   ? (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1")
-  : (/api\\.groq\\.com/i.test(configuredOpenAiBase) ? "https://api.openai.com/v1" : (configuredOpenAiBase || "https://api.openai.com/v1"))).replace(/\\/$/, "");
+  : (/api\.groq\.com/i.test(configuredOpenAiBase) ? "https://api.openai.com/v1" : (configuredOpenAiBase || "https://api.openai.com/v1"))).replace(/\/$/, "");
 const model = groqApiKey
   ? (process.env.GROQ_MODEL || "openai/gpt-oss-120b")
-  : (/api\\.groq\\.com/i.test(configuredOpenAiBase) ? "gpt-4o-mini" : (process.env.OPENAI_MODEL || "gpt-4o-mini"));
+  : (/api\.groq\.com/i.test(configuredOpenAiBase) ? "gpt-4o-mini" : (process.env.OPENAI_MODEL || "gpt-4o-mini"));
 
 const tavilyApiKey = process.env.TAVILY_API_KEY;
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);

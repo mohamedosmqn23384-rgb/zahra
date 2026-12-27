@@ -387,16 +387,10 @@
       });
       function chooseZahraEnglishVoice() {
         const voices = window.speechSynthesis?.getVoices?.() || [];
-        const preferredLocales = ["en-KE", "en-ZA", "en-NG", "en-GH", "en-ZW", "en-UG", "en-TZ"];
-        for (const locale of preferredLocales) {
-          const match = voices.find((voice) => voice.lang?.toLowerCase() === locale.toLowerCase());
-          if (match) return match;
-        }
-        const africanEnglish = voices.find((voice) =>
-          /^en-(ke|za|ng|gh|zw|ug|tz)(-|$)/i.test(voice.lang || "")
-        );
-        if (africanEnglish) return africanEnglish;
-        return voices.find((voice) => /^en-GB/i.test(voice.lang || "")) ||
+        const britishEnglish = voices.filter((voice) => /^en-GB/i.test(voice.lang || ""));
+        return britishEnglish.find((voice) => /female|woman|serena|kate|susan|libby/i.test(voice.name || "")) ||
+          britishEnglish[0] ||
+          voices.find((voice) => /^en/i.test(voice.lang || "") && /female|woman/i.test(voice.name || "")) ||
           voices.find((voice) => /^en/i.test(voice.lang || "")) || null;
       }
       voiceOutput.addEventListener("click", () => {

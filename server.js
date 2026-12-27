@@ -12,7 +12,7 @@ const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
 const tavilyApiKey = process.env.TAVILY_API_KEY;
 
 function needsWebSearch(message) {
-  return /\\b(search|look up|find online|on the internet|online|latest|current|today|tonight|this week|recent|news|weather|price|opening hours|website|what happened|when is the next)\\b/i.test(message);
+  return /\b(search|look up|find online|on the internet|online|latest|current|today|tonight|this week|recent|news|weather|price|opening hours|website|what happened|when is the next)\b/i.test(message);
 }
 
 async function searchTheWeb(query) {
@@ -23,7 +23,7 @@ async function searchTheWeb(query) {
     body: JSON.stringify({
       query,
       search_depth: "basic",
-      topic: /\\b(news|today|latest|this week|recent)\\b/i.test(query) ? "news" : "general",
+      topic: /\b(news|today|latest|this week|recent)\b/i.test(query) ? "news" : "general",
       max_results: 5,
       include_answer: false,
       include_raw_content: false,
@@ -41,7 +41,7 @@ async function searchTheWeb(query) {
     title: String(item.title || "Web result").slice(0, 200),
     url: String(item.url || "").slice(0, 1000),
     content: String(item.content || "").slice(0, 1200)
-  })).filter((item) => /^https?:\\/\\//i.test(item.url));
+  })).filter((item) => /^https?:\/\//i.test(item.url));
 }
 
 const ollamaUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");

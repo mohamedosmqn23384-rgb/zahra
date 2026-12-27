@@ -322,17 +322,17 @@
       const savedMemoryInput = document.querySelector("#saved-memory");
       const saveMemoryButton = document.querySelector("#save-memory");
       const memoryStatus = document.querySelector("#memory-status");
-      const memoryKey = "zahra-saved-notes-v1";
+      const notesKey = "zahra-saved-notes-v1";
       let savedMemory = "";
       try {
-        savedMemory = localStorage.getItem(memoryKey) || "";
+        savedMemory = localStorage.getItem(notesKey) || "";
         savedMemoryInput.value = savedMemory;
       } catch { memoryStatus.textContent = "Browser storage is unavailable."; }
       saveMemoryButton.addEventListener("click", () => {
         savedMemory = savedMemoryInput.value.trim().slice(0, 2000);
         try {
-          if (savedMemory) localStorage.setItem(memoryKey, savedMemory);
-          else localStorage.removeItem(memoryKey);
+          if (savedMemory) localStorage.setItem(notesKey, savedMemory);
+          else localStorage.removeItem(notesKey);
           memoryStatus.textContent = savedMemory ? "Your notes are saved on this device." : "Your notes are cleared.";
         } catch { memoryStatus.textContent = "Could not save notes in this browser."; }
       });

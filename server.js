@@ -5,9 +5,14 @@ const path = require("path");
 
 const app = express();
 const port = Number(process.env.PORT || 4173);
-const apiKey = process.env.OPENAI_API_KEY;
-const apiBase = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+const groqApiKey = process.env.GROQ_API_KEY;
+const apiKey = groqApiKey || process.env.OPENAI_API_KEY;
+const apiBase = (groqApiKey
+  ? (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1")
+  : (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1")).replace(/\/$/, "");
+const model = groqApiKey
+  ? (process.env.GROQ_MODEL || "openai/gpt-oss-120b")
+  : (process.env.OPENAI_MODEL || "gpt-4o-mini");
 
 const tavilyApiKey = process.env.TAVILY_API_KEY;
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
@@ -177,7 +182,7 @@ app.post("/api/chat", async (request, response) => {
 
   if (!apiKey && !(await ollamaStatus())) {
     return response.status(503).json({
-      error: "Zahra’s AI is not connected yet. Add an OpenAI API key in the server’s environment settings."
+      error: "Zahra’s AI provider is not connected yet. Add a valid GROQ_API_KEY or OPENAI_API_KEY in the server’s environment settings."
     });
   }
 

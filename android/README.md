@@ -10,31 +10,46 @@ This is a separate Android packaging workstream. The live website and main branc
 - Web manifest: `https://zahra-ai-home.onrender.com/manifest.webmanifest`
 - Android wrapper: Google ChromeLabs Bubblewrap / Trusted Web Activity
 
+## Prepare the build environment
+
+Use Node.js 18 or newer. Bubblewrap can offer to install the required Java JDK and Android SDK tools on first run. Do not use `sudo npm`.
+
+```bash
+npm install -g @bubblewrap/cli
+bubblewrap doctor
+```
+
 ## Generate the Android project
 
-Run from this repository in a Node.js 18+ environment with Java/Android build tools available:
+Run from the repository root:
 
 ```bash
-npx @bubblewrap/cli init --manifest=https://zahra-ai-home.onrender.com/manifest.webmanifest --directory=android
+bubblewrap init --manifest="https://zahra-ai-home.onrender.com/manifest.webmanifest" --directory="android"
 ```
 
-During setup, confirm the application ID above and use the app name Zahra. Keep the generated signing keystore outside Git; never commit it or its passwords.
+In the setup wizard, confirm:
+- Application ID: `com.mohamedabdi.osman.zahra`
+- App name: `Zahra`
+- Website origin: `https://zahra-ai-home.onrender.com`
 
-Then validate and build:
+Bubblewrap creates `android/twa-manifest.json`, the Android Gradle project, and a signing keystore. The keystore is private release material: keep it outside Git, never upload it to GitHub, and make a secure owner-held backup before the Codespace is removed. Do not put passwords or private keys in chat.
+
+## Validate and build
 
 ```bash
-npx @bubblewrap/cli validate --url=https://zahra-ai-home.onrender.com/
-npx @bubblewrap/cli build --manifest=android/twa-manifest.json
+bubblewrap validate --url="https://zahra-ai-home.onrender.com/"
+bubblewrap build --manifest="android/twa-manifest.json"
 ```
 
-Bubblewrap's initialization creates `android/twa-manifest.json`, the Android Gradle project, and signing-key material. The signing-key generation is intentionally left to the owner-controlled build environment so the private key and passwords never enter this repository.
+Bubblewrap's build generates Android release artifacts. Keep the signed AAB and keystore private until the owner is ready to submit through their own Play Console account.
 
 ## Required before Play Store release
 
-1. Create and safely back up the owner-held signing key.
-2. Obtain its SHA-256 certificate fingerprint.
-3. Publish `/.well-known/assetlinks.json` on the website using that fingerprint and the application ID.
-4. Verify Digital Asset Links and test the signed app on an Android device.
-5. Build a signed Android App Bundle (AAB), then complete the Play Console listing and review.
+1. Confirm the live PWA passes Bubblewrap validation.
+2. Safely back up the owner-held signing keystore and its passwords.
+3. Obtain the signing certificate SHA-256 fingerprint.
+4. Publish `/.well-known/assetlinks.json` on the website with the exact package ID and fingerprint.
+5. Verify Digital Asset Links and test the signed app on an Android device.
+6. Complete the Play Console listing, policy declarations, and review using the owner's account.
 
 Do not upload a keystore, passwords, API keys, or service-account JSON to GitHub.

@@ -57,15 +57,28 @@
     const voices = window.speechSynthesis?.getVoices?.() || [];
     const base = lang.split("-")[0].toLowerCase();
     const matching = voices.filter(v => v.lang.toLowerCase().startsWith(base));
-    return matching.find(v => /female|woman|samantha|victoria|zira|susan|karen|moira|tessa/i.test(v.name))
+    // For English, prefer a gentle African-English regional voice when the device has one.
+    // If none is installed, fall back to a natural UK English voice.
+    const africanEnglish = base === "en"
+      ? voices.filter(v => /^en-(ke|za|ng|gh|zw|ug|tz)(-|$)/i.test(v.lang || ""))
+      : [];
+    const femaleHint = /female|woman|samantha|victoria|zira|susan|karen|moira|tessa|serena|kate|libby/i;
+    const preferredAfrican = africanEnglish.find(v => femaleHint.test(v.name))
+      || africanEnglish.find(v => /natural|neural|enhanced/i.test(v.name))
+      || africanEnglish[0];
+    return preferredAfrican
+      || matching.find(v => femaleHint.test(v.name))
       || matching.find(v => /natural|neural|enhanced/i.test(v.name))
-      || matching[0] || voices.find(v => v.lang.toLowerCase().startsWith("en")) || null;
+      || matching[0]
+      || voices.find(v => /^en-GB/i.test(v.lang || ""))
+      || voices.find(v => /^en/i.test(v.lang || ""))
+      || null;
   }
   function speak(text, lang) {
     if (!("speechSynthesis" in window) || !text) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang || language.value; utterance.rate = 0.94; utterance.pitch = 1.06;
+    utterance.lang = lang || language.value; utterance.rate = 0.90; utterance.pitch = 1.05;
     const voice = chooseVoice(utterance.lang); if (voice) utterance.voice = voice;
     window.speechSynthesis.speak(utterance);
   }

@@ -423,16 +423,22 @@
         try {
           const response = await fetch("https://zahra-ai-live.onrender.com/api/health");
           const status = await response.json();
-          chatStatus.textContent = status.provider === "local"
-            ? "local AI ready"
-            : status.provider === "cloud_configured"
-              ? "cloud key configured"
-              : "AI setup needed";
-          demoStatus.textContent = status.provider === "local"
-            ? "Local AI is responding · Conversations stay on this machine"
-            : status.provider === "cloud_configured"
-              ? "AI key found · Send a message to verify the provider connection"
-              : "AI connection needed: add an API key in the hosting settings";
+          chatStatus.textContent = status.ai === "ready"
+            ? (status.provider === "local" ? "local AI ready" : "cloud AI verified")
+            : status.ai === "provider_error"
+              ? "AI key rejected"
+              : status.ai === "provider_unreachable"
+                ? "AI provider unavailable"
+                : "AI setup needed";
+          demoStatus.textContent = status.ai === "ready"
+            ? (status.provider === "local"
+              ? "Local AI is responding · Conversations stay on this machine"
+              : "AI provider verified · Send Zahra a message")
+            : status.ai === "provider_error"
+              ? "The saved AI key was rejected. The owner needs to update the private server key."
+              : status.ai === "provider_unreachable"
+                ? "The AI provider could not be reached. Please try again shortly."
+                : "AI connection needed: add a valid API key in the hosting settings";
         } catch {
           chatStatus.textContent = "offline";
           demoStatus.textContent = "Zahra’s server is offline. Please try again later.";

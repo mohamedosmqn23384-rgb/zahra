@@ -348,14 +348,14 @@
           const status = await response.json();
           chatStatus.textContent = status.provider === "local"
             ? "local AI ready"
-            : status.provider === "cloud"
-              ? "cloud AI ready"
+            : status.provider === "cloud_configured"
+              ? "cloud key configured"
               : "AI setup needed";
           demoStatus.textContent = status.provider === "local"
-            ? "Local brain connected · Conversations stay on this machine"
-            : status.provider === "cloud"
-              ? "AI connected · Messages sent to the configured provider"
-              : "AI connection needed: add a valid API key in Render’s Environment settings";
+            ? "Local AI is responding · Conversations stay on this machine"
+            : status.provider === "cloud_configured"
+              ? "AI key found · Send a message to verify the provider connection"
+              : "AI connection needed: add an API key in the hosting settings";
         } catch {
           chatStatus.textContent = "offline";
           demoStatus.textContent = "Zahra’s server is offline. Please try again later.";

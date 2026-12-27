@@ -77,6 +77,11 @@
         border-radius: 50%; color: white; background: var(--orange);
         font: 18px var(--serif); font-style: italic;
       }
+      .mother-tribute { display: flex; align-items: center; gap: 10px; margin-left: auto; margin-right: 28px; }
+      .mother-portrait { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; overflow: hidden; border: 1px solid #d8b99f; border-radius: 50%; color: #a65b46; background: linear-gradient(145deg, #fff8ed, #efd6c3); box-shadow: 0 2px 9px #49372612; font: 19px var(--serif); }
+      .mother-portrait img { width: 100%; height: 100%; object-fit: cover; }
+      .mother-caption { color: var(--muted); font: 11px/1.4 var(--serif); letter-spacing: .01em; }
+      .mother-caption strong { display: block; color: var(--ink); font: 600 11px/1.4 var(--sans); }
       .nav { display: flex; align-items: center; gap: 34px; color: var(--muted); font-size: 13px; }
       .nav a:hover { color: var(--ink); }
       .nav .nav-cta { padding: 11px 17px; border: 1px solid #d8d1c7; border-radius: 999px; color: var(--ink); }
@@ -177,6 +182,10 @@
         .shell { width: min(100% - 36px, 560px); }
         .topbar { height: 70px; }
         .nav { gap: 16px; }
+        .mother-tribute { gap: 7px; margin-right: 10px; }
+        .mother-portrait { width: 34px; height: 34px; flex-basis: 34px; }
+        .mother-caption { max-width: 92px; font-size: 9px; }
+        .mother-caption strong { font-size: 9px; }
         .nav a:not(.nav-cta) { display: none; }
         .nav .nav-cta { padding: 9px 13px; font-size: 11px; }
         .hero { min-height: unset; padding: 63px 0 67px; grid-template-columns: 1fr; gap: 10px; }
@@ -206,6 +215,10 @@
   <body>
     <header class="shell topbar">
       <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
+      <div class="mother-tribute" aria-label="A loving dedication to Zahra Hassan Osman">
+        <div class="mother-portrait" aria-hidden="true">♡</div>
+        <div class="mother-caption"><strong>In loving memory</strong>Zahra Hassan Osman</div>
+      </div>
       <nav class="nav" aria-label="Main navigation">
         <a href="#about">The idea</a>
         <a href="#experience">Try Zahra</a>

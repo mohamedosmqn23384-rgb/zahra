@@ -57,7 +57,8 @@ const ollamaModel = process.env.OLLAMA_MODEL || "qwen2.5:3b";
 const maxMessages = 20;
 const maxMessageLength = 1000;
 const rateLimitWindowMs = 60_000;
-const rateLimitRequests = 20;
+// Keep a little below the Groq on-demand limit so one visitor cannot exhaust it.
+const rateLimitRequests = 8;
 const requestsByIp = new Map();
 
 const systemPrompt = `
@@ -116,7 +117,7 @@ app.use("/api", (request, response, next) => {
   next();
 });
 
-app.use("/api", (request, response, next) => {
+app.use("/api/chat", (request, response, next) => {
   const now = Date.now();
   const ip = request.ip || request.socket.remoteAddress || "unknown";
   const current = requestsByIp.get(ip);
@@ -296,6 +297,14 @@ app.post("/api/chat", async (request, response) => {
 
     const data = await aiResponse.json();
     if (!aiResponse.ok) {
+      if (aiResponse.status === 429) {
+        const retryAfter = Number(aiResponse.headers.get("retry-after")) || 10;
+        response.set("Retry-After", String(retryAfter));
+        console.warn("AI provider rate limit reached; retry after", retryAfter, "seconds");
+        return response.status(429).json({
+          error: "Zahra is receiving too many messages at once. Please wait a few seconds, then send your message once more."
+        });
+      }
       const providerMessage = data?.error?.message || data?.error || "The AI provider returned an error.";
       return response.status(502).json({ error: String(providerMessage).slice(0, 300) });
     }

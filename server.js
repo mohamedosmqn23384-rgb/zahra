@@ -176,6 +176,43 @@ app.get("/api/health", async (_request, response) => {
   });
 });
 
+app.post("/api/create-checkout-session", async (request, response) => {
+  const stripeSecret = process.env.STRIPE_SECRET_KEY;
+  if (!stripeSecret) {
+    return response.status(503).json({ error: "Zahra Plus payments are being prepared. Checkout is not open yet." });
+  }
+  if (!stripeSecret.startsWith("sk_test_") && !stripeSecret.startsWith("sk_live_")) {
+    return response.status(503).json({ error: "The payment provider is not configured correctly. Please try again later." });
+  }
+  try {
+    const form = new URLSearchParams();
+    form.set("mode", "subscription");
+    form.set("line_items[0][price_data][currency]", "gbp");
+    form.set("line_items[0][price_data][unit_amount]", "499");
+    form.set("line_items[0][price_data][recurring][interval]", "month");
+    form.set("line_items[0][price_data][product_data][name]", "Zahra Plus");
+    form.set("line_items[0][price_data][product_data][description]", "Monthly Zahra Plus membership. Premium features will be introduced gradually as they become available.");
+    form.set("success_url", "https://zahra-ai-home.onrender.com/?membership=success");
+    form.set("cancel_url", "https://zahra-ai-home.onrender.com/?membership=cancelled");
+    form.set("allow_promotion_codes", "true");
+    const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${stripeSecret}`, "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+      signal: AbortSignal.timeout(15000)
+    });
+    const session = await stripeResponse.json();
+    if (!stripeResponse.ok || !session.url) {
+      console.error("Stripe checkout creation failed:", stripeResponse.status, session?.error?.message || "No checkout URL");
+      return response.status(502).json({ error: "Secure checkout could not be started. Please try again later." });
+    }
+    return response.json({ url: session.url });
+  } catch (error) {
+    console.error("Stripe checkout request failed:", error.message);
+    return response.status(502).json({ error: "Secure checkout is temporarily unavailable." });
+  }
+});
+
 app.post("/api/chat", async (request, response) => {
   const messages = request.body?.messages;
   if (!Array.isArray(messages)) {

@@ -312,11 +312,27 @@ app.post("/api/chat", async (request, response) => {
       return response.status(502).json({ error: String(providerMessage).slice(0, 300) });
     }
 
-    const reply = (provider === "cloud"
-      ? data?.choices?.[0]?.message?.content
-      : data?.message?.content)?.trim();
+    const providerMessage = provider === "cloud" ? data?.choices?.[0]?.message : data?.message;
+    const reply = providerMessage?.content?.trim();
     if (!reply) return response.status(502).json({ error: "The AI provider returned an empty response." });
-    return response.json({ reply, provider, sources: searchSources });
+    // Browser-search providers may attach citations as annotations or a citations array.
+    const providerCitations = [
+      ...(Array.isArray(providerMessage?.annotations) ? providerMessage.annotations : []),
+      ...(Array.isArray(providerMessage?.citations) ? providerMessage.citations : []),
+      ...(Array.isArray(data?.citations) ? data.citations : [])
+    ];
+    for (const citation of providerCitations) {
+      const item = citation?.url_citation || citation;
+      const url = typeof item?.url === "string" ? item.url : "";
+      if (!/^https?:\\/\\//i.test(url)) continue;
+      if (!searchSources.some(source => source.url === url)) {
+        searchSources.push({
+          title: String(item.title || item.name || new URL(url).hostname).slice(0, 200),
+          url: url.slice(0, 1000)
+        });
+      }
+    }
+    return response.json({ reply, provider, sources: searchSources.slice(0, 5) });
   } catch (error) {
     const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
     return response.status(timedOut ? 504 : 502).json({

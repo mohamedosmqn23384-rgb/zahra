@@ -324,7 +324,7 @@ app.post("/api/chat", async (request, response) => {
     for (const citation of providerCitations) {
       const item = citation?.url_citation || citation;
       const url = typeof item?.url === "string" ? item.url : "";
-      if (!/^https?:\\/\\//i.test(url)) continue;
+      if (!(url.startsWith("https://") || url.startsWith("http://"))) continue;
       if (!searchSources.some(source => source.url === url)) {
         searchSources.push({
           title: String(item.title || item.name || new URL(url).hostname).slice(0, 200),

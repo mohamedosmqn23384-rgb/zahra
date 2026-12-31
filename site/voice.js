@@ -66,6 +66,8 @@
   if (mic && Recognition) {
     mic.textContent = "Speak to Zahra";
     mic.addEventListener("click", () => {
+      // Let the visitor interrupt spoken replies naturally before speaking.
+      window.speechSynthesis?.cancel();
       const recognition = new Recognition();
       recognition.lang = language.value;
       recognition.interimResults = false;

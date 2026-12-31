@@ -149,12 +149,30 @@
       .trim();
   }
 
+  function detectReplyLanguage(text) {
+    const sample = String(text || "");
+    const has = pattern => pattern.test(sample);
+    if (has(/[ぁ-ゟ゠-ヿ]/u)) return "ja-JP";
+    if (has(/[\u4e00-\u9fff]/u)) return "zh-CN";
+    if (has(/[\uac00-\ud7af]/u)) return "ko-KR";
+    if (has(/[\u0e00-\u0e7f]/u)) return "th-TH";
+    if (has(/[\u0590-\u05ff]/u)) return "he-IL";
+    if (has(/[\u0600-\u06ff\u0750-\u077f]/u)) return "ar-SA";
+    if (has(/[\u0900-\u097f]/u)) return "hi-IN";
+    if (has(/[\u0980-\u09ff]/u)) return "bn-BD";
+    if (has(/[\u0b80-\u0bff]/u)) return "ta-IN";
+    if (has(/[\u0c00-\u0c7f]/u)) return "te-IN";
+    if (has(/[\u0370-\u03ff]/u)) return "el-GR";
+    if (has(/[\u0400-\u04ff]/u)) return /[іїєґ]/i.test(sample) ? "uk-UA" : "ru-RU";
+    return language.value;
+  }
+
   function speak(text, lang) {
     const cleanText = cleanSpeechText(text);
     if (!("speechSynthesis" in window) || !cleanText) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = lang || language.value;
+    utterance.lang = detectReplyLanguage(cleanText) || lang || language.value;
     utterance.rate = 0.90;
     utterance.pitch = 1.05;
     const voice = chooseVoice(utterance.lang);

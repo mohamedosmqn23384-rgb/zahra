@@ -31,6 +31,23 @@
       item.style.margin = "9px 0";
       const label = document.createElement("span");
       label.textContent = reminder.title + " — " + displayDate(reminder.when) + (reminder.fired ? " (alerted)" : "");
+      const calendar = document.createElement("button");
+      calendar.type = "button";
+      calendar.textContent = "Add to calendar";
+      calendar.style.marginLeft = "8px";
+      calendar.addEventListener("click", () => {
+        const stamp = value => value.toISOString().replaceAll("-", "").replaceAll(":", "").replace(".000", "");
+        const title = reminder.title.replaceAll("\\", "\\\\").replaceAll("\n", " ").replaceAll(",", "\\,").replaceAll(";", "\\;");
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zahra AI//Reminders//EN",
+          "BEGIN:VEVENT", "UID:" + reminder.id + "@zahra-ai-home.onrender.com",
+          "DTSTAMP:" + stamp(new Date()), "DTSTART:" + stamp(new Date(reminder.when)),
+          "SUMMARY:" + title, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+        const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url; link.download = "zahra-reminder.ics";
+        document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Remove";
@@ -42,7 +59,7 @@
         save();
         render();
       });
-      item.append(label, remove);
+      item.append(label, calendar, remove);
       list.append(item);
     }
   }

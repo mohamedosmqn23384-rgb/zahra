@@ -155,18 +155,36 @@
     const sample = String(text || "");
     const has = pattern => pattern.test(sample);
     if (has(/[ぁ-ゟ゠-ヿ]/u)) return "ja-JP";
-    if (has(/[\u4e00-\u9fff]/u)) return "zh-CN";
-    if (has(/[\uac00-\ud7af]/u)) return "ko-KR";
-    if (has(/[\u0e00-\u0e7f]/u)) return "th-TH";
-    if (has(/[\u0590-\u05ff]/u)) return "he-IL";
-    if (has(/[\u0600-\u06ff\u0750-\u077f]/u)) return "ar-SA";
-    if (has(/[\u0900-\u097f]/u)) return "hi-IN";
-    if (has(/[\u0980-\u09ff]/u)) return "bn-BD";
-    if (has(/[\u0b80-\u0bff]/u)) return "ta-IN";
-    if (has(/[\u0c00-\u0c7f]/u)) return "te-IN";
-    if (has(/[\u0370-\u03ff]/u)) return "el-GR";
-    if (has(/[\u0400-\u04ff]/u)) return /[іїєґ]/i.test(sample) ? "uk-UA" : "ru-RU";
-    return language.value;
+    if (has(/[\\u4e00-\\u9fff]/u)) return "zh-CN";
+    if (has(/[\\uac00-\\ud7af]/u)) return "ko-KR";
+    if (has(/[\\u0e00-\\u0e7f]/u)) return "th-TH";
+    if (has(/[\\u0590-\\u05ff]/u)) return "he-IL";
+    if (has(/[\\u0600-\\u06ff\\u0750-\\u077f]/u)) return "ar-SA";
+    if (has(/[\\u0900-\\u097f]/u)) return "hi-IN";
+    if (has(/[\\u0980-\\u09ff]/u)) return "bn-BD";
+    if (has(/[\\u0b80-\\u0bff]/u)) return "ta-IN";
+    if (has(/[\\u0c00-\\u0c7f]/u)) return "te-IN";
+    if (has(/[\\u0370-\\u03ff]/u)) return "el-GR";
+    if (has(/[\\u0400-\\u04ff]/u)) return /[іїєґ]/i.test(sample) ? "uk-UA" : "ru-RU";
+    const words = sample.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+    const dictionaries = [
+      ["es-ES", ["hola","gracias","porque","para","pero","tambien","cómo","estoy","puedo","quiero","usted","buenos"]],
+      ["fr-FR", ["bonjour","merci","avec","pour","mais","vous","nous","je","suis","une","pas"]],
+      ["de-DE", ["hallo","danke","und","nicht","ich","bin","ist","mit","für","eine","das","der"]],
+      ["it-IT", ["ciao","grazie","perché","sono","che","non","una","con","questo","buongiorno"]],
+      ["pt-PT", ["olá","obrigado","obrigada","você","não","uma","para","com","estou","porque"]],
+      ["nl-NL", ["hallo","bedankt","niet","een","het","de","voor","met","zijn","goedemorgen"]],
+      ["tr-TR", ["merhaba","teşekkür","için","değil","bir","ben","sen","nasıl","evet","hayır"]],
+      ["so-SO", ["iska","mahadsanid","waan","ahay","iyo","laakiin","waxaan","adiga","sidee","walaal"]],
+      ["sw-KE", ["habari","asante","tafadhali","ndiyo","hapana","karibu","kwa","sana","nina","una"]],
+      ["pl-PL", ["cześć","dziękuję","jest","nie","tak","proszę","bardzo","dobrze","jak","możesz"]]
+    ];
+    let best = null, score = 0;
+    for (const [code, markers] of dictionaries) {
+      const count = markers.reduce((total, word) => total + (words.includes(word) ? 1 : 0), 0);
+      if (count > score) { best = code; score = count; }
+    }
+    return score >= 2 ? best : language.value;
   }
 
   function speak(text, lang) {

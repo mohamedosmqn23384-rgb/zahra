@@ -119,10 +119,41 @@
       || null;
   }
 
+  // Clean formatting before speech, without changing the written reply.
+  function cleanSpeechText(value) {
+    return String(value || "")
+      .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)]*\)/g, "$1")
+      .replace(/<https?:\/\/[^>]+>/g, " ")
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+      .replace(/^\s*>\s?/gm, "")
+      .replace(/^\s*(?:[-+*]\s+|\d+[.)]\s+)/gm, "")
+      .replace(/\*{1,3}([^*\n]+)\*{1,3}/g, "$1")
+      .replace(/_{1,3}([^_\n]+)_{1,3}/g, "$1")
+      .replace(/~~([^~]+)~~/g, "$1")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/^\s*[-*_]{3,}\s*$/gm, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, " and ")
+      .replace(/&lt;/gi, " less than ")
+      .replace(/&gt;/gi, " greater than ")
+      .replace(/&quot;|&#39;|&apos;/gi, "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\.{2,}/g, ", ")
+      .replace(/[\*_#`|~^]+/g, " ")
+      .replace(/\s+([,.;!?])/g, "$1")
+      .replace(/([,;:])(?:\s*[,;:])+/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   function speak(text, lang) {
-    if (!("speechSynthesis" in window) || !text) return;
+    const cleanText = cleanSpeechText(text);
+    if (!("speechSynthesis" in window) || !cleanText) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = lang || language.value;
     utterance.rate = 0.90;
     utterance.pitch = 1.05;

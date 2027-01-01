@@ -405,7 +405,13 @@
       }
     </style>
 
-  </head>
+      <style>
+      /* Voice conversation controls */
+      .talk-button { min-width:145px; }
+      .chat[data-state="listening"] .talk-button { background:#c85b39; color:white; }
+      @media(max-width:760px) { .talk-button { min-width:0; } }
+    </style>
+</head>
   <body>
     <header class="shell topbar">
       <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
@@ -586,6 +592,13 @@
       }
       const voiceInput = document.querySelector("#voice-input");
       const voiceOutput = document.querySelector("#voice-output");
+      const sunLink = document.querySelector(".sun-link");
+      const chatCard = document.querySelector(".chat");
+      let voiceActive = false;
+      let voiceBusy = false;
+      let recognition = null;
+      let recognitionRunning = false;
+      let restartVoiceTimer = null;
       if (!("speechSynthesis" in window)) voiceOutput.disabled = true;
       const clearChat = document.querySelector("#clear-chat");
       const savedMemoryInput = document.querySelector("#saved-memory");
@@ -607,27 +620,84 @@
       });
       let lastReply = [...conversation].reverse().find((item) => item.role === "assistant")?.content || "";
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function updateVoiceButton() {
+        voiceInput.textContent = voiceActive ? "■ Stop conversation" : "🎙 Start conversation";
+        voiceInput.setAttribute("aria-label", voiceActive ? "Stop voice conversation" : "Start voice conversation with Zahra");
+      }
+      function startListeningAgain() {
+        if (!voiceActive || voiceBusy || !Recognition || recognitionRunning) return;
+        clearTimeout(restartVoiceTimer);
+        restartVoiceTimer = setTimeout(() => {
+          if (!voiceActive || voiceBusy || recognitionRunning) return;
+          try {
+            recognition = new Recognition();
+            recognition.lang = "en-GB";
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.onstart = () => {
+              recognitionRunning = true;
+              voiceInput.textContent = "Listening… (tap to stop)";
+              setPresence("listening");
+              chatStatus.textContent = "listening";
+            };
+            recognition.onresult = (event) => {
+              const result = event.results[event.results.length - 1];
+              if (!result.isFinal || !result[0].transcript.trim()) return;
+              input.value = result[0].transcript.trim();
+              voiceBusy = true;
+              try { recognition.stop(); } catch {}
+              if (input.value) form.requestSubmit();
+            };
+            recognition.onerror = (event) => {
+              if (event.error !== "no-speech" && event.error !== "aborted") {
+                chatStatus.textContent = "voice input unavailable";
+              }
+            };
+            recognition.onend = () => {
+              recognitionRunning = false;
+              if (voiceActive && !voiceBusy) startListeningAgain();
+            };
+            recognition.start();
+          } catch {
+            recognitionRunning = false;
+            chatStatus.textContent = "Tap Start conversation to try voice again";
+            voiceActive = false;
+            updateVoiceButton();
+            setPresence("idle");
+          }
+        }, 450);
+      }
+      function stopVoiceConversation() {
+        voiceActive = false;
+        voiceBusy = false;
+        clearTimeout(restartVoiceTimer);
+        try { recognition?.stop(); } catch {}
+        recognitionRunning = false;
+        window.speechSynthesis?.cancel();
+        updateVoiceButton();
+        setPresence("idle");
+        chatStatus.textContent = "voice conversation stopped";
+      }
+      function startVoiceConversation() {
+        if (!Recognition) {
+          chatStatus.textContent = "Voice input is not supported in this browser";
+          return;
+        }
+        voiceActive = true;
+        voiceBusy = false;
+        updateVoiceButton();
+        startListeningAgain();
+      }
       if (!Recognition) voiceInput.disabled = true;
       voiceInput.addEventListener("click", () => {
-        if (!Recognition) return;
-        const recognition = new Recognition();
-        recognition.lang = "en-GB";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-        voiceInput.textContent = "Listening…";
-        setPresence("listening");
-        recognition.onresult = (event) => {
-          input.value = event.results[0][0].transcript;
-          voiceInput.textContent = "Sending…";
-          if (input.value.trim()) form.requestSubmit();
-        };
-        recognition.onerror = () => { chatStatus.textContent = "voice input unavailable"; };
-        recognition.onend = () => {
-          if (!form.querySelector(".send").disabled) voiceInput.textContent = "🎙 Talk";
-          if (document.querySelector(".chat").dataset.state === "listening") setPresence("idle");
-        };
-        recognition.start();
+        if (voiceActive) stopVoiceConversation();
+        else startVoiceConversation();
       });
+      sunLink?.addEventListener("click", () => {
+        setTimeout(startVoiceConversation, 550);
+      });
+      updateVoiceButton();
       voiceOutput.addEventListener("click", () => {
         if (!lastReply || !("speechSynthesis" in window)) { chatStatus.textContent = "No reply to read aloud"; return; }
         window.speechSynthesis.cancel();
@@ -712,12 +782,37 @@
           lastReply = data.reply;
           saveConversation();
           chatStatus.textContent = data.provider === "local" ? "local AI ready" : "cloud AI ready";
-          setPresence("idle");
+          if (voiceActive && "speechSynthesis" in window) {
+            voiceBusy = true;
+            try { recognition?.stop(); } catch {}
+            const spokenReply = new SpeechSynthesisUtterance(data.reply);
+            spokenReply.lang = "en-GB";
+            spokenReply.rate = 0.96;
+            spokenReply.pitch = 1.02;
+            spokenReply.onstart = () => setPresence("speaking");
+            spokenReply.onend = () => {
+              if (voiceActive) {
+                voiceBusy = false;
+                startListeningAgain();
+              } else setPresence("idle");
+            };
+            spokenReply.onerror = () => {
+              if (voiceActive) {
+                voiceBusy = false;
+                startListeningAgain();
+              } else setPresence("idle");
+            };
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(spokenReply);
+          } else setPresence("idle");
         } catch (error) {
           typing.remove();
           messages.append(makeErrorMessage(error.message));
           chatStatus.textContent = "could not connect";
-          setPresence("idle");
+          if (voiceActive) {
+            voiceBusy = false;
+            startListeningAgain();
+          } else setPresence("idle");
         } finally {
           sendButton.disabled = false;
           input.disabled = false;

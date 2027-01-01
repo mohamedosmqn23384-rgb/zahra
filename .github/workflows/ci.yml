@@ -28,7 +28,7 @@ jobs:
   android-build:
     runs-on: ubuntu-latest
     env:
-      ANDROID_SIGNING_CONFIGURED: ${{ env.ANDROID_SIGNING_CONFIGURED == 'true' }}
+      ANDROID_SIGNING_CONFIGURED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_STORE_PASSWORD != '' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4

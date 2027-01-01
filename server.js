@@ -25,7 +25,8 @@ const stripePriceExtraId = process.env.STRIPE_PRICE_EXTRA_ID || "";
 const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const siteUrl = (process.env.SITE_URL || "https://zahra-ai-home.onrender.com").replace(/\/$/, "");
-const stripeTestModeReady = stripeSecretKey.startsWith("sk_test_") && Boolean(stripePriceExtraId) && Boolean(stripeWebhookSecret) && Boolean(supabaseServiceRoleKey);
+const stripeMode = stripeSecretKey.startsWith("sk_live_") ? "live" : stripeSecretKey.startsWith("sk_test_") ? "test" : "closed";
+const stripePaymentsReady = stripeMode !== "closed" && Boolean(stripePriceExtraId) && Boolean(stripeWebhookSecret) && Boolean(supabaseServiceRoleKey);
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
 
 function needsWebSearch(message) {
@@ -196,7 +197,7 @@ async function ollamaStatus() {
 
 const publicPlans = [
   { id: "free", name: "Zahra Free", price_gbp_month: 0, status: "available", checkout: false },
-  { id: "extra", name: "Zahra Extra", price_gbp_month: 4.99, status: "planned", checkout: false },
+  { id: "extra", name: "Zahra Extra", price_gbp_month: 4.99, status: stripePaymentsReady ? "available" : "planned", checkout: stripePaymentsReady },
   { id: "family", name: "Zahra Family", price_gbp_month: 8.99, status: "planned", checkout: false },
   { id: "business", name: "Zahra Business", price_gbp_month: null, status: "in_development", checkout: false }
 ];
@@ -206,7 +207,7 @@ app.get("/api/plans", (_request, response) => {
   response.json({
     currency: "GBP",
     plans: publicPlans,
-    note: "Paid prices are proposals only. No plan is currently available to purchase."
+    note: stripePaymentsReady ? "Zahra Extra checkout is enabled." : "Paid checkout remains safely disabled until the payment key, recurring price, webhook signing secret, and membership database key are configured."
   });
 });
 
@@ -247,7 +248,7 @@ app.get("/api/health", async (_request, response) => {
       ai: "configured",
       provider: "cloud_configured",
       web_search: groqBrowserSearchEnabled || tavilyApiKey ? "configured" : "not_configured",
-      payments: "closed",
+      payments: stripePaymentsReady ? `${stripeMode}_ready` : "closed",
       capabilities: { chat: "configured", teaching: "available", web_search: groqBrowserSearchEnabled || Boolean(tavilyApiKey) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", accounts: supabaseUrl && supabasePublishableKey ? "configured" : "not_configured", memberships: "disabled_until_checkout_and_webhooks" }
     });
   }
@@ -257,7 +258,7 @@ app.get("/api/health", async (_request, response) => {
     ai: localReady ? "ready" : "not_configured",
     provider: localReady ? "local" : "not_configured",
     web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured",
-    payments: stripeTestModeReady ? "test_ready_only" : "closed",
+    payments: stripePaymentsReady ? `${stripeMode}_ready` : "closed",
     capabilities: { chat: localReady ? "ready_local" : "not_configured", teaching: "available", web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", accounts: supabaseUrl && supabasePublishableKey ? "configured" : "not_configured", memberships: "disabled_until_checkout_and_webhooks" }
   });
 });
@@ -387,20 +388,20 @@ async function saveStripeMembership(subscription, customerId) {
 
 app.get("/api/billing-status", (_request, response) => {
   response.set("Cache-Control", "no-store");
-  response.json({ test_checkout_enabled: stripeTestModeReady, mode: stripeTestModeReady ? "test" : "closed" });
+  response.json({ checkout_enabled: stripePaymentsReady, mode: stripePaymentsReady ? stripeMode : "closed" });
 });
 
 app.post("/api/create-checkout-session", async (request, response) => {
   try {
     const user = await getVerifiedSupabaseUser(request);
     if (!user) return response.status(401).json({ error: "Please sign in with a verified account before subscribing." });
-    if (!stripeTestModeReady) return response.status(503).json({ error: "Secure subscription checkout is not configured yet. No payment has been taken." });
+    if (!stripePaymentsReady) return response.status(503).json({ error: "Secure subscription checkout is not configured yet. No payment has been taken." });
     if (!user.email || !(user.email_confirmed_at || user.confirmed_at)) {
       return response.status(403).json({ error: "Please verify your email address before subscribing." });
     }
     const price = await stripeApi(`prices/${encodeURIComponent(stripePriceExtraId)}`, null, "GET");
     if (!price.active || price.currency !== "gbp" || price.unit_amount !== 499 || price.recurring?.interval !== "month") {
-      return response.status(503).json({ error: "The Zahra Extra test price is not configured as £4.99 per month." });
+      return response.status(503).json({ error: "The Zahra Extra price is not configured as £4.99 per month." });
     }
     const session = await stripeApi("checkout/sessions", {
       mode: "subscription",
@@ -426,7 +427,7 @@ app.post("/api/create-portal-session", async (request, response) => {
   try {
     const user = await getVerifiedSupabaseUser(request);
     if (!user) return response.status(401).json({ error: "Please sign in to manage your subscription." });
-    if (!stripeTestModeReady) return response.status(503).json({ error: "Subscription management is not configured yet." });
+    if (!stripePaymentsReady) return response.status(503).json({ error: "Subscription management is not configured yet." });
     const rows = await supabaseAdmin(`memberships?select=provider_customer_id&user_id=eq.${encodeURIComponent(user.id)}&limit=1`, { method: "GET" });
     const customerId = rows?.[0]?.provider_customer_id;
     if (!customerId) return response.status(404).json({ error: "No Zahra subscription was found for this account." });
@@ -442,7 +443,7 @@ app.post("/api/create-portal-session", async (request, response) => {
 });
 
 app.post("/api/stripe/webhook", async (request, response) => {
-  if (!stripeTestModeReady) return response.sendStatus(503);
+  if (!stripePaymentsReady) return response.sendStatus(503);
   if (!verifyStripeWebhook(request.body, request.get("stripe-signature"))) {
     return response.status(400).send("Invalid Stripe signature.");
   }

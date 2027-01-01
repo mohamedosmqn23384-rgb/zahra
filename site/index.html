@@ -550,6 +550,7 @@
       .sign-camera-frame{width:100%;max-width:none;height:100%;min-height:260px;margin:0;border:1px solid #ffffff24;border-radius:20px;aspect-ratio:auto}
       .sign-camera-frame video{object-fit:cover}
       .sign-camera-placeholder{color:#d4c9c0;font-size:13px;background:#302d2b}
+      .sign-language-status{max-width:1100px;margin:7px auto 12px;color:#d2c5bc;font-size:11px;line-height:1.5}
       .sign-demo-callout{width:100%;max-width:1100px;margin:-2px auto 0;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ffffff24;border-radius:14px;background:#302b28}
       .sign-demo-callout strong,.sign-demo-callout span{display:block}
       .sign-demo-callout strong{color:#f4c8ad;font-size:13px}
@@ -693,8 +694,11 @@
                 </div>
                 <label for="sign-language-choice">Your sign language</label>
                 <select id="sign-language-choice">
-                  <option value="">Choose a sign language</option><option value="British Sign Language (BSL)">British Sign Language (BSL)</option><option value="American Sign Language (ASL)">American Sign Language (ASL)</option><option value="Kenyan Sign Language (KSL)">Kenyan Sign Language (KSL)</option><option value="Somali Sign Language">Somali Sign Language</option><option value="International Sign">International Sign</option><option value="Another sign language">Another sign language / not listed</option>
+                  <option value="">Choose a sign language</option>
+                  <optgroup label="First pilot — not live yet"><option value="British Sign Language (BSL)">British Sign Language (BSL)</option></optgroup>
+                  <optgroup label="Planned — not supported yet"><option value="American Sign Language (ASL)">American Sign Language (ASL) · planned</option><option value="Kenyan Sign Language (KSL)">Kenyan Sign Language (KSL) · planned</option><option value="Somali Sign Language">Somali Sign Language · planned</option><option value="International Sign">International Sign · planned</option><option value="Another sign language">Another sign language / not listed · planned</option></optgroup>
                 </select>
+                <p class="sign-language-status">BSL is the first language we are preparing. Choosing a language here does not activate translation yet; camera recognition and signing replies are still being built.</p>
                 <div class="sign-camera-actions">
                   <button class="sign-camera-start" id="sign-camera-start" type="button">Turn camera on</button>
                   <button id="sign-camera-flip" type="button" disabled>Switch camera</button>

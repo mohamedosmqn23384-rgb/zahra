@@ -1,4 +1,4 @@
-const CACHE = "zahra-shell-v7";
+const CACHE = "zahra-shell-v8";
 const SHELL = ["./", "./manifest.webmanifest", "./icon.svg", "./voice.js", "./reminders.js", "./assistant-tools.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));

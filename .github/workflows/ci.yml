@@ -74,7 +74,11 @@ jobs:
       - name: Verify public website and learning resources
         shell: bash
         run: |
-          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/ | grep -qi 'reading room'
-          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/reading.html | grep -q 'The Seed That Would Not Give Up'
-          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/manifest.webmanifest | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=JSON.parse(s);if(m.short_name!=="Zahra"||!m.icons?.length)process.exit(1);console.log("Website, reading room and install manifest are reachable.");});'
-          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/sw.js | grep -q 'self.addEventListener'
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/ --output /tmp/zahra-home.html
+          grep -qi 'reading room' /tmp/zahra-home.html
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/reading.html --output /tmp/zahra-reading.html
+          grep -q 'The Seed That Would Not Give Up' /tmp/zahra-reading.html
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/manifest.webmanifest --output /tmp/zahra-manifest.json
+          node -e 'const m=require("/tmp/zahra-manifest.json");if(m.short_name!=="Zahra"||!m.icons?.length)process.exit(1);console.log("Website, reading room and install manifest are reachable.");'
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/sw.js --output /tmp/zahra-sw.js
+          grep -q 'self.addEventListener' /tmp/zahra-sw.js

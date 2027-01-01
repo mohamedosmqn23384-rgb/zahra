@@ -3,6 +3,7 @@ const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const http = require("node:http");
 const path = require("node:path");
+const vm = require("node:vm");
 const test = require("node:test");
 
 async function availablePort() {
@@ -142,4 +143,14 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
   });
   assert.equal(currentQuestion.status, 200, "chat should remain available when live search is not configured");
   assert.match(upstreamRequest.body.messages[0].content, /LIVE WEB SEARCH IS NOT CONFIGURED/);
+});
+
+test("homepage inline JavaScript parses without syntax errors", () => {
+  const html = require("node:fs").readFileSync(path.join(__dirname, "..", "site", "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const inlineScripts = scripts.filter((match) => !/\\bsrc\\s*=/.test(match[1]) && !/application\\/ld\\+json/i.test(match[1]));
+  assert.ok(inlineScripts.length > 0, "homepage should contain its application script");
+  inlineScripts.forEach((match, index) => {
+    new vm.Script(match[2], { filename: `homepage-inline-${index + 1}.js` });
+  });
 });

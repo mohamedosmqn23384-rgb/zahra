@@ -22,6 +22,17 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
       response.end(JSON.stringify({ data: [{ id: "test-model" }] }));
       return;
     }
+    if (request.method === "GET" && request.url === "/auth/v1/user") {
+      assert.equal(request.headers.apikey, "test-publishable-key");
+      assert.equal(request.headers.authorization, "Bearer test-user-token");
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({
+        id: "00000000-0000-4000-8000-000000000001",
+        email: "member@example.com",
+        email_confirmed_at: "2027-01-01T00:00:00Z"
+      }));
+      return;
+    }
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     upstreamRequest = {
@@ -44,7 +55,9 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
       PORT: String(port),
       OPENAI_API_KEY: "test-only-key",
       OPENAI_BASE_URL: `http://127.0.0.1:${upstream.address().port}/v1`,
-      OPENAI_MODEL: "test-model"
+      OPENAI_MODEL: "test-model",
+      SUPABASE_URL: `http://127.0.0.1:${upstream.address().port}`,
+      SUPABASE_PUBLISHABLE_KEY: "test-publishable-key"
     },
     stdio: "ignore"
   });
@@ -76,6 +89,19 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
     app: "online",
     ai: "ready",
     provider: "cloud_ready"
+  });
+
+  const anonymousAccount = await fetch(`${baseUrl}/api/account`);
+  assert.equal(anonymousAccount.status, 401, "account endpoint must reject anonymous visitors");
+
+  const authenticatedAccount = await fetch(`${baseUrl}/api/account`, {
+    headers: { Authorization: "Bearer test-user-token" }
+  });
+  assert.equal(authenticatedAccount.status, 200);
+  assert.deepEqual(await authenticatedAccount.json(), {
+    id: "00000000-0000-4000-8000-000000000001",
+    email: "member@example.com",
+    email_verified: true
   });
 
   const page = await fetch(baseUrl);

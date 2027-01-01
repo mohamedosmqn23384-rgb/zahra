@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const port = Number(process.env.PORT || 4173);
@@ -19,7 +20,12 @@ const model = groqApiKey
 const tavilyApiKey = process.env.TAVILY_API_KEY;
 const supabaseUrl = process.env.SUPABASE_URL || "";
 const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || "";
-const stripeTestModeReady = (process.env.STRIPE_SECRET_KEY || "").startsWith("sk_test_");
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY || "";
+const stripePriceExtraId = process.env.STRIPE_PRICE_EXTRA_ID || "";
+const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const siteUrl = (process.env.SITE_URL || "https://zahra-ai-home.onrender.com").replace(/\\/$/, "");
+const stripeTestModeReady = stripeSecretKey.startsWith("sk_test_") && Boolean(stripePriceExtraId) && Boolean(stripeWebhookSecret) && Boolean(supabaseServiceRoleKey);
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
 
 function needsWebSearch(message) {
@@ -139,6 +145,8 @@ IDENTITY AND LIMITS
 `;
 
 app.set("trust proxy", 1);
+// Stripe requires the untouched raw request body to verify webhook signatures.
+app.use("/api/stripe/webhook", express.raw({ type: "application/json", limit: "1mb" }));
 app.use(express.json({ limit: "25kb" }));
 
 // Public static frontend is hosted separately on Render's CDN.
@@ -281,13 +289,182 @@ app.get("/api/account", async (request, response) => {
   }
 });
 
-app.post("/api/create-checkout-session", (_request, response) => {
-  // Intentionally closed until verified accounts, a durable database, signed Stripe
-  // webhooks, and server-side membership entitlements are deployed and tested.
-  // Never create a payment session for an anonymous visitor.
-  return response.status(503).json({
-    error: "Membership checkout is not open yet. No payment has been taken."
+async function getVerifiedSupabaseUser(request) {
+  const authorization = request.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ") || !supabaseUrl || !supabasePublishableKey) return null;
+  const verified = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { apikey: supabasePublishableKey, Authorization: authorization },
+    signal: AbortSignal.timeout(8000)
   });
+  if (!verified.ok) return null;
+  const user = await verified.json();
+  return user?.id ? user : null;
+}
+
+async function stripeApi(pathname, params, method = "POST") {
+  const options = {
+    method,
+    headers: { Authorization: `Bearer ${stripeSecretKey}` },
+    signal: AbortSignal.timeout(12000)
+  };
+  if (method === "POST") {
+    options.headers["Content-Type"] = "application/x-www-form-urlencoded";
+    options.body = new URLSearchParams(params || {}).toString();
+  }
+  const result = await fetch(`https://api.stripe.com/v1/${pathname}`, options);
+  const data = await result.json().catch(() => ({}));
+  if (!result.ok) {
+    console.error("Stripe API request failed:", result.status, data?.error?.type || "unknown");
+    throw new Error("Stripe could not complete the request.");
+  }
+  return data;
+}
+
+async function supabaseAdmin(pathname, options = {}) {
+  if (!supabaseUrl || !supabaseServiceRoleKey) throw new Error("Membership storage is not configured.");
+  const result = await fetch(`${supabaseUrl}/rest/v1/${pathname}`, {
+    ...options,
+    headers: {
+      apikey: supabaseServiceRoleKey,
+      Authorization: `Bearer ${supabaseServiceRoleKey}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!result.ok) {
+    console.error("Membership database request failed:", result.status, (await result.text().catch(() => "")).slice(0, 200));
+    throw new Error("Membership storage is temporarily unavailable.");
+  }
+  return result.status === 204 ? null : result.json().catch(() => null);
+}
+
+function verifyStripeWebhook(rawBody, signatureHeader) {
+  if (!stripeWebhookSecret || !Buffer.isBuffer(rawBody) || !signatureHeader) return false;
+  const parts = signatureHeader.split(",").map((part) => part.split("="));
+  const timestamp = parts.find(([key]) => key === "t")?.[1];
+  const signatures = parts.filter(([key]) => key === "v1").map(([, value]) => value);
+  if (!timestamp || !/^\\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = crypto.createHmac("sha256", stripeWebhookSecret).update(timestamp + ".").update(rawBody).digest("hex");
+  return signatures.some((signature) => {
+    if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
+    const supplied = Buffer.from(signature, "hex");
+    const calculated = Buffer.from(expected, "hex");
+    return supplied.length === calculated.length && crypto.timingSafeEqual(supplied, calculated);
+  });
+}
+
+function membershipStatus(stripeStatus) {
+  if (stripeStatus === "active") return "active";
+  if (stripeStatus === "trialing") return "trialing";
+  if (stripeStatus === "past_due" || stripeStatus === "unpaid") return "past_due";
+  if (stripeStatus === "canceled" || stripeStatus === "incomplete_expired") return "cancelled";
+  return "incomplete";
+}
+
+async function saveStripeMembership(subscription, customerId) {
+  const userId = subscription?.metadata?.user_id;
+  if (!userId || !subscription?.id) throw new Error("Stripe subscription is missing its Zahra account reference.");
+  const start = subscription.current_period_start ? new Date(subscription.current_period_start * 1000).toISOString() : null;
+  const end = subscription.current_period_end ? new Date(subscription.current_period_end * 1000).toISOString() : null;
+  await supabaseAdmin("memberships?on_conflict=user_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({
+      user_id: userId,
+      plan_id: "extra",
+      status: membershipStatus(subscription.status),
+      provider: "stripe",
+      provider_customer_id: customerId || subscription.customer || null,
+      provider_subscription_id: subscription.id,
+      current_period_start: start,
+      current_period_end: end,
+      cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
+      updated_at: new Date().toISOString()
+    })
+  });
+}
+
+app.post("/api/create-checkout-session", async (request, response) => {
+  try {
+    const user = await getVerifiedSupabaseUser(request);
+    if (!user) return response.status(401).json({ error: "Please sign in with a verified account before subscribing." });
+    if (!stripeTestModeReady) return response.status(503).json({ error: "Secure subscription checkout is not configured yet. No payment has been taken." });
+    if (!user.email || !(user.email_confirmed_at || user.confirmed_at)) {
+      return response.status(403).json({ error: "Please verify your email address before subscribing." });
+    }
+    const price = await stripeApi(`prices/${encodeURIComponent(stripePriceExtraId)}`, null, "GET");
+    if (!price.active || price.currency !== "gbp" || price.unit_amount !== 499 || price.recurring?.interval !== "month") {
+      return response.status(503).json({ error: "The Zahra Extra test price is not configured as £4.99 per month." });
+    }
+    const session = await stripeApi("checkout/sessions", {
+      mode: "subscription",
+      "line_items[0][price]": stripePriceExtraId,
+      "line_items[0][quantity]": "1",
+      customer_email: user.email,
+      client_reference_id: user.id,
+      "metadata[user_id]": user.id,
+      "metadata[plan_id]": "extra",
+      "subscription_data[metadata][user_id]": user.id,
+      "subscription_data[metadata][plan_id]": "extra",
+      success_url: `${siteUrl}/?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteUrl}/?payment=cancelled`
+    });
+    return response.json({ url: session.url });
+  } catch (error) {
+    console.error("Checkout session creation failed:", error.message);
+    return response.status(502).json({ error: "We could not start secure checkout. Please try again later." });
+  }
+});
+
+app.post("/api/create-portal-session", async (request, response) => {
+  try {
+    const user = await getVerifiedSupabaseUser(request);
+    if (!user) return response.status(401).json({ error: "Please sign in to manage your subscription." });
+    if (!stripeTestModeReady) return response.status(503).json({ error: "Subscription management is not configured yet." });
+    const rows = await supabaseAdmin(`memberships?select=provider_customer_id&user_id=eq.${encodeURIComponent(user.id)}&limit=1`, { method: "GET" });
+    const customerId = rows?.[0]?.provider_customer_id;
+    if (!customerId) return response.status(404).json({ error: "No Zahra subscription was found for this account." });
+    const session = await stripeApi("billing_portal/sessions", {
+      customer: customerId,
+      return_url: `${siteUrl}/`
+    });
+    return response.json({ url: session.url });
+  } catch (error) {
+    console.error("Billing portal session creation failed:", error.message);
+    return response.status(502).json({ error: "We could not open subscription management. Please try again later." });
+  }
+});
+
+app.post("/api/stripe/webhook", async (request, response) => {
+  if (!stripeTestModeReady) return response.sendStatus(503);
+  if (!verifyStripeWebhook(request.body, request.get("stripe-signature"))) {
+    return response.status(400).send("Invalid Stripe signature.");
+  }
+  let event;
+  try { event = JSON.parse(request.body.toString("utf8")); }
+  catch { return response.status(400).send("Invalid event body."); }
+  try {
+    if (event.type === "checkout.session.completed") {
+      const session = event.data.object;
+      if (session.mode === "subscription" && session.subscription && session.client_reference_id) {
+        const subscription = await stripeApi(`subscriptions/${encodeURIComponent(session.subscription)}`, null, "GET");
+        subscription.metadata = { ...(subscription.metadata || {}), user_id: session.client_reference_id, plan_id: "extra" };
+        await saveStripeMembership(subscription, session.customer);
+      }
+    } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+      await saveStripeMembership(event.data.object, event.data.object.customer);
+    }
+    await supabaseAdmin("payment_webhook_events?on_conflict=provider_event_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({ provider_event_id: event.id, event_type: event.type })
+    });
+    return response.json({ received: true });
+  } catch (error) {
+    console.error("Stripe webhook processing failed:", error.message);
+    return response.status(500).json({ error: "Webhook processing failed; Stripe may retry this event." });
+  }
 });
 
 

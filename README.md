@@ -40,6 +40,14 @@ cp .env.example .env
 npm start
 ```
 
+## Accounts and memberships
+
+The live frontend uses Supabase Auth for email/password registration, sign-in, email confirmation, and password recovery. The public publishable key is intentionally used in the browser; database access is protected by Row Level Security. The backend verifies signed-in sessions against Supabase Auth.
+
+The production database schema is tracked in `supabase/migrations/`. Customer registration should not be advertised as fully production-ready until a custom SMTP provider is configured in Supabase Authentication settings and the live email-confirmation and password-reset flows have been tested. Supabase's default email sender is restricted and intended for development.
+
+Paid memberships remain closed until Stripe Checkout, signature-verified webhooks, and server-side entitlements are connected and tested in Stripe Test mode. Never put Stripe secret keys or Supabase service-role keys in browser code, Git, or chat.
+
 ## Deploy the live website
 
 This app needs a Node.js host; GitHub Pages only serves static files and cannot run Zahra’s chat API. The included `render.yaml` configures a Render web service:

@@ -109,6 +109,16 @@ public class MainActivity extends Activity implements RecognitionListener {
         root.addView(readingButton);
         readingButton.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://zahra-ai-home.onrender.com/reading.html"))));
 
+        Button websiteButton = new Button(this);
+        websiteButton.setText("Open full Zahra website");
+        root.addView(websiteButton);
+        websiteButton.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://zahra-ai-home.onrender.com/"))));
+
+        Button privacyButton = new Button(this);
+        privacyButton.setText("Privacy information");
+        root.addView(privacyButton);
+        privacyButton.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://zahra-ai-home.onrender.com/privacy.html"))));
+
         scroll = new ScrollView(this);
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(-1, 0, 1);
         scrollParams.setMargins(0, 12, 0, 12);

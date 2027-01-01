@@ -17,7 +17,7 @@ const model = groqApiKey
   : (/api\.groq\.com/i.test(configuredOpenAiBase) ? "gpt-4o-mini" : (process.env.OPENAI_MODEL || "gpt-4o-mini"));
 
 const tavilyApiKey = process.env.TAVILY_API_KEY;
-const supabaseUrl = (process.env.SUPABASE_URL || "").replace(/\\/$/, "");
+const supabaseUrl = process.env.SUPABASE_URL || "";
 const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || "";
 const stripeTestModeReady = (process.env.STRIPE_SECRET_KEY || "").startsWith("sk_test_");
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);

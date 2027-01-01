@@ -212,6 +212,45 @@ app.post("/api/create-checkout-session", async (request, response) => {
   }
 });
 
+
+app.post("/api/speech", async (request, response) => {
+  if (!groqApiKey) {
+    return response.status(503).json({ error: "Zahra's natural voice needs a Groq API key." });
+  }
+  const input = typeof request.body?.text === "string" ? request.body.text.trim() : "";
+  if (!input || input.length > 200) {
+    return response.status(400).json({ error: "Speech text must be between 1 and 200 characters." });
+  }
+  try {
+    const speechResponse = await fetch("https://api.groq.com/openai/v1/audio/speech", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${groqApiKey}`
+      },
+      body: JSON.stringify({
+        model: "canopylabs/orpheus-v1-english",
+        voice: "hannah",
+        input,
+        response_format: "wav"
+      }),
+      signal: AbortSignal.timeout(20000)
+    });
+    if (!speechResponse.ok) {
+      const detail = await speechResponse.text().catch(() => "");
+      console.error("Zahra speech provider error:", speechResponse.status, detail.slice(0, 250));
+      return response.status(502).json({ error: "Zahra's natural voice is temporarily unavailable." });
+    }
+    const audio = Buffer.from(await speechResponse.arrayBuffer());
+    response.set("Content-Type", "audio/wav");
+    response.set("Cache-Control", "no-store");
+    return response.send(audio);
+  } catch (error) {
+    console.error("Zahra speech request failed:", error.message);
+    return response.status(502).json({ error: "Zahra could not generate speech just now." });
+  }
+});
+
 app.post("/api/chat", async (request, response) => {
   const messages = request.body?.messages;
   if (!Array.isArray(messages)) {

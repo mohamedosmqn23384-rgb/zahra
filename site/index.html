@@ -170,6 +170,10 @@
       .chat-form input::placeholder { color: #aaa59c; }
       .send { width: 42px; height: 42px; flex: 0 0 auto; border: 0; border-radius: 50%; color: #282724; background: #f4c8ad; font-size: 18px; cursor: pointer; }
 
+      .location-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:9px 0 0; }
+      .location-tools button { border:1px solid #ffffff35; border-radius:999px; padding:8px 12px; color:#f4c8ad; background:#ffffff08; font-size:11px; cursor:pointer; }
+      .location-tools button:disabled { opacity:.55; cursor:wait; }
+      #location-status { color:#c6c1b6; font-size:10px; }
       .voice-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
       .voice-tools button { border:1px solid #ffffff2a; border-radius:999px; padding:8px 12px; color:#f4c8ad; background:transparent; font-size:11px; cursor:pointer; }
       .voice-tools button:disabled { opacity:.45; cursor:not-allowed; }
@@ -488,6 +492,10 @@
               <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra anything…" required>
               <button class="send" type="submit" aria-label="Send message">↑</button>
             </form>
+            <div class="location-tools">
+              <button id="add-location" type="button">⌖ Add my location</button>
+              <span id="location-status" role="status">Optional · only shared when you allow it</span>
+            </div>
             <div class="quick-prompts" aria-label="Try a suggestion">
               <span class="quick-prompts-label">TRY A SUGGESTION</span>
               <button type="button" data-prompt="Help me create a professional CV. Please ask me for the information you need one question at a time.">Create a CV</button>
@@ -934,6 +942,34 @@
       }
       setPresence("idle");
 
+      let approvedLocation = null;
+      const addLocationButton = document.querySelector("#add-location");
+      const locationStatus = document.querySelector("#location-status");
+      addLocationButton?.addEventListener("click", () => {
+        if (!navigator.geolocation) { locationStatus.textContent = "Location is not supported by this browser."; return; }
+        addLocationButton.disabled = true;
+        locationStatus.textContent = "Asking your phone for permission…";
+        navigator.geolocation.getCurrentPosition(async (position) => {
+          try {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            const url = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + encodeURIComponent(latitude) + "&longitude=" + encodeURIComponent(longitude) + "&localityLanguage=en";
+            const reverse = await fetch(url);
+            if (!reverse.ok) throw new Error("Could not identify your nearby area.");
+            const place = await reverse.json();
+            const area = [place.city || place.locality || place.principalSubdivision, place.postcode, place.countryName].filter(Boolean).join(", ");
+            if (!area) throw new Error("Could not identify your nearby area.");
+            approvedLocation = { area: area.slice(0, 180) };
+            locationStatus.textContent = "Location added: " + approvedLocation.area + " · tap again to update";
+          } catch (error) { approvedLocation = null; locationStatus.textContent = error.message || "Could not find your area. You can type it instead."; }
+          finally { addLocationButton.disabled = false; }
+        }, (error) => {
+          approvedLocation = null;
+          locationStatus.textContent = error.code === 1 ? "Location permission was not granted. You can type your town instead." : "Couldn’t get your location. Please try again or type your town.";
+          addLocationButton.disabled = false;
+        }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+      });
+
       async function checkStatus() {
         try {
           const response = await fetch("https://zahra-ai-live.onrender.com/api/health");
@@ -971,7 +1007,7 @@
           const response = await fetch("https://zahra-ai-live.onrender.com/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages: [...conversation, { role: "user", content: text }], memory: savedMemory })
+            body: JSON.stringify({ messages: [...conversation, { role: "user", content: text }], memory: savedMemory, location: approvedLocation })
           });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "Zahra could not respond.");

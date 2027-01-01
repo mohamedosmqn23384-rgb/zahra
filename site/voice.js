@@ -380,7 +380,6 @@
   }
 
   const observer = new MutationObserver(records => {
-    if (!auto.checked) return;
     const added = records.flatMap(record => [...record.addedNodes]).filter(node => node.nodeType === 1);
     const reply = added.reverse().find(element =>
       element.classList.contains("msg")
@@ -388,7 +387,14 @@
       && !element.classList.contains("error")
       && !element.textContent.trim().startsWith("Thinking")
     );
-    if (reply) speak(reply.textContent.replace(/^Zahra/i, "").trim(), language.value);
+    if (!reply) return;
+    if (auto.checked && "speechSynthesis" in window) {
+      speak(reply.textContent.replace(/^Zahra/i, "").trim(), language.value);
+    } else if (voiceSessionActive) {
+      waitingForReply = false;
+      clearTimeout(restartAfterReplyTimer);
+      restartTimer = setTimeout(startRecognition, 450);
+    }
   });
   observer.observe(messages, { childList: true });
   window.speechSynthesis?.getVoices?.();

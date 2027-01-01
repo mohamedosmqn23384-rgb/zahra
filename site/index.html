@@ -443,6 +443,36 @@
       .chat[data-state="listening"] .talk-button { background:#c85b39; color:white; }
       @media(max-width:760px) { .talk-button { min-width:0; } }
     </style>
+
+    <style>
+      .sign-companion-tools { display:flex; justify-content:flex-start; margin:9px 0 0; }
+      .sign-companion-toggle { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid #edcdbb; border-radius:999px; color:#955038; background:#fff9f4; font:600 12px var(--sans); cursor:pointer; }
+      .sign-companion-toggle:hover { background:#fff0e6; border-color:#e9b397; }
+      .sign-toggle-chevron { margin-left:3px; transition:transform .18s ease; }
+      .sign-companion-toggle[aria-expanded="true"] .sign-toggle-chevron { transform:rotate(180deg); }
+      .sign-companion-panel { display:flex; align-items:center; gap:15px; margin:10px 0 2px; padding:14px; border:1px solid #f0dfd4; border-radius:16px; background:linear-gradient(135deg,#fffaf6,#fff3eb); }
+      .sign-companion-panel[hidden] { display:none; }
+      .sign-avatar-wrap { flex:0 0 78px; height:94px; display:grid; place-items:center; overflow:hidden; border-radius:13px; background:#f8e4d7; }
+      .sign-avatar { position:relative; width:68px; height:86px; animation:sign-avatar-idle 3.5s ease-in-out infinite; }
+      .sign-avatar-face { position:absolute; z-index:2; top:9px; left:21px; width:29px; height:34px; border-radius:46% 46% 44% 44%; background:#b97856; }
+      .sign-avatar-hair { position:absolute; z-index:3; top:5px; left:18px; width:35px; height:23px; border-radius:55% 55% 28% 28%; background:#382820; }
+      .sign-avatar-face span { position:absolute; top:16px; left:8px; width:3px; height:3px; border-radius:50%; background:#33231d; }
+      .sign-avatar-face span:nth-child(2) { left:19px; }
+      .sign-avatar-face i { position:absolute; left:12px; top:24px; width:6px; height:3px; border-bottom:1px solid #6e3e32; border-radius:50%; }
+      .sign-avatar-neck { position:absolute; top:39px; left:30px; width:11px; height:10px; background:#b97856; }
+      .sign-avatar-body { position:absolute; top:45px; left:12px; width:46px; height:43px; border-radius:18px 18px 8px 8px; background:#a95b48; }
+      .sign-avatar-arm { position:absolute; z-index:4; top:49px; width:9px; height:32px; border-radius:9px; background:#b97856; transform-origin:top center; }
+      .sign-avatar-arm-left { left:11px; transform:rotate(24deg); }
+      .sign-avatar-arm-right { right:8px; transform:rotate(-24deg); }
+      .sign-companion-copy { min-width:0; flex:1; }
+      .sign-companion-copy strong { color:#6d4434; font:600 13px var(--sans); }
+      .sign-companion-copy p { margin:4px 0 8px; color:#76675e; font:12px/1.5 var(--sans); }
+      .sign-companion-copy select { width:100%; min-height:36px; padding:7px 10px; border:1px solid #e8d5c8; border-radius:9px; color:#49382f; background:#fff; font:12px var(--sans); }
+      .sign-companion-note { display:block; margin-top:8px; color:#88766a; font:10px/1.5 var(--sans); }
+      @keyframes sign-avatar-idle { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+      @media(max-width:480px) { .sign-companion-panel { align-items:flex-start; gap:10px; padding:11px; } .sign-avatar-wrap { flex-basis:62px; height:82px; } .sign-avatar { transform:scale(.9); } .sign-companion-copy select { font-size:11px; } }
+      @media(prefers-reduced-motion:reduce) { .sign-avatar { animation:none; } .sign-toggle-chevron { transition:none; } }
+    </style>
 </head>
   <body>
     <header class="shell topbar">
@@ -499,6 +529,35 @@
               <span class="language-welcome-icon" aria-hidden="true">🌍</span>
               <span><strong>Talk to me in any language</strong><small>Type or speak naturally. Every language and dialect is welcome — I’ll do my best to understand.</small></span>
             </div>
+            <div class="sign-companion-tools">
+              <button class="sign-companion-toggle" id="sign-companion-toggle" type="button" aria-expanded="false" aria-controls="sign-companion-panel">
+                <span aria-hidden="true">🤟</span> Sign-language companion <span class="sign-toggle-chevron" aria-hidden="true">⌄</span>
+              </button>
+            </div>
+            <section class="sign-companion-panel" id="sign-companion-panel" hidden aria-label="Sign-language companion">
+              <div class="sign-avatar-wrap" aria-hidden="true">
+                <div class="sign-avatar">
+                  <div class="sign-avatar-hair"></div><div class="sign-avatar-face"><span></span><span></span><i></i></div>
+                  <div class="sign-avatar-neck"></div><div class="sign-avatar-body"></div>
+                  <div class="sign-avatar-arm sign-avatar-arm-left"></div><div class="sign-avatar-arm sign-avatar-arm-right"></div>
+                </div>
+              </div>
+              <div class="sign-companion-copy">
+                <strong>Your signing companion</strong>
+                <p>Choose your preferred sign language.</p>
+                <label class="sr-only" for="sign-language-choice">Choose a sign language</label>
+                <select id="sign-language-choice">
+                  <option value="">Choose a sign language</option>
+                  <option value="British Sign Language (BSL)">British Sign Language (BSL)</option>
+                  <option value="American Sign Language (ASL)">American Sign Language (ASL)</option>
+                  <option value="Kenyan Sign Language (KSL)">Kenyan Sign Language (KSL)</option>
+                  <option value="Somali Sign Language">Somali Sign Language</option>
+                  <option value="International Sign">International Sign</option>
+                  <option value="Another sign language">Another sign language</option>
+                </select>
+                <span class="sign-companion-note" id="sign-companion-note" role="status">Signing translation is being developed. This preview does not interpret or produce signs yet.</span>
+              </div>
+            </section>
             <form class="chat-form" id="chat-form" onsubmit="return false;">
               <label class="sr-only" for="chat-input">Your message</label>
               <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra anything…" required>
@@ -1060,6 +1119,22 @@
           messages.scrollTop = messages.scrollHeight;
           // Do not force-focus the input after sending; it can jump the mobile page.
         }
+      });
+
+      const signCompanionToggle = document.querySelector("#sign-companion-toggle");
+      const signCompanionPanel = document.querySelector("#sign-companion-panel");
+      const signLanguageChoice = document.querySelector("#sign-language-choice");
+      const signCompanionNote = document.querySelector("#sign-companion-note");
+      signCompanionToggle?.addEventListener("click", () => {
+        const isOpen = signCompanionToggle.getAttribute("aria-expanded") === "true";
+        signCompanionToggle.setAttribute("aria-expanded", String(!isOpen));
+        signCompanionPanel.hidden = isOpen;
+      });
+      signLanguageChoice?.addEventListener("change", () => {
+        const chosen = signLanguageChoice.value;
+        signCompanionNote.textContent = chosen
+          ? chosen + " selected. Live sign-language interpretation is not connected yet; this preview does not translate signs."
+          : "Signing translation is being developed. This preview does not interpret or produce signs yet.";
       });
 
       checkStatus();

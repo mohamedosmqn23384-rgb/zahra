@@ -550,6 +550,13 @@
       .sign-camera-frame{width:100%;max-width:none;height:100%;min-height:260px;margin:0;border:1px solid #ffffff24;border-radius:20px;aspect-ratio:auto}
       .sign-camera-frame video{object-fit:cover}
       .sign-camera-placeholder{color:#d4c9c0;font-size:13px;background:#302d2b}
+      .sign-demo-callout{width:100%;max-width:1100px;margin:-2px auto 0;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ffffff24;border-radius:14px;background:#302b28}
+      .sign-demo-callout strong,.sign-demo-callout span{display:block}
+      .sign-demo-callout strong{color:#f4c8ad;font-size:13px}
+      .sign-demo-callout span{margin-top:4px;color:#cfc2b9;font-size:10px;line-height:1.45}
+      .sign-demo-callout a{flex:0 0 auto;padding:9px 12px;border:1px solid #d99b7e;border-radius:999px;color:#fff4e9;background:#6e4033;text-decoration:none;font:600 11px var(--sans)}
+      .sign-demo-callout a:hover{background:#85503f}
+      @media(max-width:480px){.sign-demo-callout{align-items:flex-start;flex-direction:column}.sign-demo-callout a{align-self:flex-start}}
       .sign-room-controls{width:100%;max-width:1100px;margin:0 auto}
       .companion-personalise{display:grid;gap:7px;margin:0 0 13px;padding:13px;border:1px solid #ffffff24;border-radius:14px;background:#302b28}
       .companion-personalise strong{color:#f4c8ad;font-size:14px}.companion-personalise p,.companion-private-note{margin:0;color:#cfc2b9;font-size:10px;line-height:1.5}
@@ -651,7 +658,7 @@
                 <button id="sign-room-close" type="button" aria-label="Close sign-language room">✕</button>
               </div>
               <div class="sign-room-stage">
-                <div class="sign-room-avatar" aria-label="Zahra's companion illustration">
+                <div class="sign-room-avatar" aria-label="Zahra sign-language avatar preview">
                   <div class="sign-avatar-wrap" aria-hidden="true"><div class="sign-avatar"><div class="sign-avatar-hair"></div><div class="sign-avatar-face"><span></span><span></span><i></i></div><div class="sign-avatar-neck"></div><div class="sign-avatar-body"></div><div class="sign-avatar-arm sign-avatar-arm-left"></div><div class="sign-avatar-arm sign-avatar-arm-right"></div></div></div>
                   <strong>Zahra</strong><small>Your AI companion</small>
                 </div>
@@ -660,6 +667,10 @@
                   <span class="sign-camera-live" id="sign-camera-live">Camera on</span>
                 </div>
                 <div class="sign-camera-placeholder" id="sign-camera-placeholder">Your camera will appear here</div>
+              </div>
+              <div class="sign-demo-callout">
+                <div><strong>Explore a real 3D signing avatar</strong><span>University of East Anglia demonstration. This opens separately and is not yet connected to Zahra’s chat.</span></div>
+                <a href="https://vhg.cmp.uea.ac.uk/tech/jas/vhg2026/CWASA-plus-gui-panel.html" target="_blank" rel="noopener noreferrer">Open 3D demo ↗</a>
               </div>
               <div class="sign-room-controls">
                 <div class="companion-personalise">

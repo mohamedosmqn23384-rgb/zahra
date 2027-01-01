@@ -52,3 +52,29 @@ jobs:
           name: zahra-android-debug-apk
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
+
+  live-smoke:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Wait for the latest public deployment and verify AI connectivity
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error https://zahra-ai-live.onrender.com/api/status --output /tmp/zahra-status.json; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "The public Zahra API did not become available."
+              exit 1
+            fi
+            sleep 10
+          done
+          node -e 'const s=require("/tmp/zahra-status.json"); if(s.app!=="online" || s.ai!=="ready") { console.error("Zahra AI provider is not ready:", s); process.exit(1); } console.log("Public API and AI provider are responding.");'
+      - name: Verify public website and learning resources
+        shell: bash
+        run: |
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/ | grep -qi 'reading room'
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/reading.html | grep -q 'The Seed That Would Not Give Up'
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/manifest.webmanifest | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=JSON.parse(s);if(m.short_name!=="Zahra"||!m.icons?.length)process.exit(1);console.log("Website, reading room and install manifest are reachable.");});'
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/sw.js | grep -q 'self.addEventListener'

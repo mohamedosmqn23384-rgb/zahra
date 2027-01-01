@@ -957,7 +957,7 @@
             const reverse = await fetch(url);
             if (!reverse.ok) throw new Error("Could not identify your nearby area.");
             const place = await reverse.json();
-            const area = [place.city || place.locality || place.principalSubdivision, place.postcode, place.countryName].filter(Boolean).join(", ");
+            const area = [place.city || place.locality || place.principalSubdivision, place.countryName].filter(Boolean).join(", ");
             if (!area) throw new Error("Could not identify your nearby area.");
             approvedLocation = { area: area.slice(0, 180) };
             locationStatus.textContent = "Location added: " + approvedLocation.area + " · tap again to update";
@@ -1007,7 +1007,7 @@
           const response = await fetch("https://zahra-ai-live.onrender.com/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages: [...conversation, { role: "user", content: text }], memory: savedMemory, location: approvedLocation })
+            body: JSON.stringify({ messages: [...conversation, { role: "user", content: text }], memory: savedMemory, location: approvedLocation, language: navigator.language || "" })
           });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "Zahra could not respond.");

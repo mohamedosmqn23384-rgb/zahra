@@ -88,7 +88,8 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
   assert.equal(chat.status, 200);
   assert.deepEqual(await chat.json(), {
     reply: "Try one focused task at a time.",
-    provider: "cloud"
+    provider: "cloud",
+    sources: []
   });
   assert.equal(upstreamRequest.authorization, "Bearer test-only-key");
   assert.equal(upstreamRequest.body.model, "test-model");

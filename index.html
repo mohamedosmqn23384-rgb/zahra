@@ -743,7 +743,7 @@
         let chunk = "";
         for (const word of words) {
           const next = chunk ? chunk + " " + word : word;
-          if (next.length > 195 && chunk) {
+          if (next.length > 175 && chunk) {
             chunks.push(chunk);
             chunk = word;
           } else chunk = next;

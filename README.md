@@ -49,3 +49,17 @@ This app needs a Node.js host; GitHub Pages only serves static files and cannot 
 3. Deploy. Render builds with `npm ci`, starts the Node server, and uses `/api/health` for its health check.
 
 OpenAI API usage may require billing and is separate from a ChatGPT subscription.
+
+
+## Install and learning
+
+- Website: https://zahra-ai-home.onrender.com/
+- Reading Room: https://zahra-ai-home.onrender.com/reading.html
+- Privacy notice: https://zahra-ai-home.onrender.com/privacy.html
+- On Android Chrome, open the website menu and choose **Install app** or **Add to Home screen**.
+- On iPhone Safari, use **Share → Add to Home Screen**.
+- The native Android app is an early preview build; it includes chat, device text-to-speech, optional offline English speech recognition, and a link to the Reading Room. It is not yet a signed Google Play release.
+
+## Store release checklist
+
+A production Google Play release still needs the owner's verified Play Console account, a signed Android App Bundle, store listing assets, privacy/data-safety declarations, content rating and target-audience declarations, policy review, and Play's testing requirements where applicable. Do not upload the debug APK as a production release.

@@ -35,6 +35,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity implements RecognitionListener {
     private static final int MIC_PERMISSION = 41;
     private static final String CHAT_URL = "https://zahra-ai-live.onrender.com/api/chat";
     private static final String MODEL_URL = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip";
+    private static final String MODEL_SHA256 = "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ArrayList<JSONObject> history = new ArrayList<>();
     private LinearLayout root, messages;
@@ -160,6 +162,8 @@ public class MainActivity extends Activity implements RecognitionListener {
                     byte[] buffer = new byte[8192]; int n;
                     while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
                 } finally { c.disconnect(); }
+                String actualHash = sha256(zip);
+                if (!MODEL_SHA256.equals(actualHash)) throw new Exception("The downloaded voice pack failed its integrity check.");
                 if (!target.exists() && !target.mkdirs()) throw new Exception("Could not prepare voice pack folder.");
                 try (ZipInputStream zin = new ZipInputStream(new BufferedInputStream(new java.io.FileInputStream(zip)))) {
                     ZipEntry e;
@@ -196,6 +200,17 @@ public class MainActivity extends Activity implements RecognitionListener {
         });
     }
 
+    private String sha256(File file) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) != -1) digest.update(buffer, 0, n);
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte value : digest.digest()) hex.append(String.format(Locale.ROOT, "%02x", value & 0xff));
+        return hex.toString();
+    }
     private void loadModel(File folder) {
         io.execute(() -> {
             try {

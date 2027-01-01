@@ -155,25 +155,19 @@ async function ollamaStatus() {
 
 app.get("/api/health", async (_request, response) => {
   response.set("Cache-Control", "no-store");
+  // Health checks must be fast: do not make visitors wait for a separate AI-provider
+  // network request just to load the chat interface. The first chat request verifies
+  // the provider connection and reports any provider error directly.
   if (apiKey) {
-    // Verify that the configured credential is accepted before telling visitors AI is connected.
-    try {
-      const probe = await fetch(`${apiBase}/models`, {
-        headers: { Authorization: `Bearer ${apiKey}` },
-        signal: AbortSignal.timeout(8000)
-      });
-      if (!probe.ok) {
-        console.error("AI provider health check failed:", probe.status);
-        return response.json({ app: "online", ai: "provider_error", provider: "not_configured", web_search: "not_configured" });
-      }
-      return response.json({ app: "online", ai: "ready", provider: "cloud_configured", web_search: groqBrowserSearchEnabled ? "configured" : (tavilyApiKey ? "configured" : "not_configured") });
-    } catch (error) {
-      console.error("AI provider health check could not complete:", error.message);
-      return response.json({ app: "online", ai: "provider_unreachable", provider: "not_configured", web_search: "not_configured" });
-    }
+    return response.json({
+      app: "online",
+      ai: "configured",
+      provider: "cloud_configured",
+      web_search: groqBrowserSearchEnabled || tavilyApiKey ? "configured" : "not_configured"
+    });
   }
   const localReady = await ollamaStatus();
-  response.json({
+  return response.json({
     app: "online",
     ai: localReady ? "ready" : "not_configured",
     provider: localReady ? "local" : "not_configured",

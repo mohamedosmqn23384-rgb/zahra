@@ -539,6 +539,7 @@
       const form = document.querySelector("#chat-form");
       document.querySelectorAll('a[href="#experience"]').forEach((link) => {
         link.addEventListener("click", () => {
+          if (link.classList.contains("sun-link")) return;
           window.setTimeout(() => document.querySelector("#chat-input")?.focus(), 250);
         });
       });
@@ -817,7 +818,7 @@
           sendButton.disabled = false;
           input.disabled = false;
           messages.scrollTop = messages.scrollHeight;
-          input.focus();
+          if (!voiceActive) input.focus();
         }
       });
 

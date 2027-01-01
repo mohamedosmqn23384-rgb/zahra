@@ -9,6 +9,12 @@
     <meta name="google-adsense-account" content="ca-pub-6696270052583816">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6696270052583816" crossorigin="anonymous"></script>
     <link rel="canonical" href="https://zahra-ai-home.onrender.com/">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.svg">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Zahra">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
@@ -549,20 +555,46 @@
           window.setTimeout(() => document.querySelector("#chat-input")?.focus(), 250);
         });
       });
-      document.querySelector("#install-zahra")?.addEventListener("click", async () => {
-        const help = document.querySelector("#install-help");
-        if (window.__zahraInstallPrompt) {
-          window.__zahraInstallPrompt.prompt();
-          await window.__zahraInstallPrompt.userChoice;
-          window.__zahraInstallPrompt = null;
+      let zahraInstallPrompt = null;
+      const installHelp = document.querySelector("#install-help");
+      const installButton = document.querySelector("#install-zahra");
+      installButton?.addEventListener("click", async () => {
+        if (zahraInstallPrompt) {
+          zahraInstallPrompt.prompt();
+          const choice = await zahraInstallPrompt.userChoice;
+          installHelp.textContent = choice.outcome === "accepted"
+            ? "Zahra is being added to your phone. Look for her icon on your home screen."
+            : "No problem. You can add Zahra later from your browser menu.";
+          zahraInstallPrompt = null;
           return;
         }
-        help.textContent = "To add Zahra: open your browser’s menu (⋮ on Android or Share on iPhone), then choose “Add to Home screen” or “Install app”.";
+        const ua = navigator.userAgent || "";
+        if (/SamsungBrowser/i.test(ua)) {
+          installHelp.textContent = "On Samsung Internet: tap the Menu button (☰) at the bottom, choose “Add page to”, then “Home screen”, and confirm “Add”.";
+        } else if (/Android/i.test(ua)) {
+          installHelp.textContent = "On Android: open this page in Chrome, tap the three dots (⋮) at the top right, choose “Add to Home screen” or “Install app”, then confirm “Add”.";
+        } else if (/iPhone|iPad|iPod/i.test(ua)) {
+          installHelp.textContent = "On iPhone: tap Share, scroll down, choose “Add to Home Screen”, then tap “Add”.";
+        } else {
+          installHelp.textContent = "Open your browser menu and choose “Install app” or “Add to Home screen”.";
+        }
       });
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
-        window.__zahraInstallPrompt = event;
+        zahraInstallPrompt = event;
+        if (installHelp) installHelp.textContent = "Your phone can install Zahra directly. Tap the button above and confirm the installation.";
       });
+      window.addEventListener("appinstalled", () => {
+        if (installHelp) installHelp.textContent = "Zahra has been added. Look for her icon on your home screen.";
+        if (installButton) installButton.textContent = "Zahra added";
+      });
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch((error) => {
+            console.warn("Zahra offline support could not be registered:", error);
+          });
+        });
+      }
       const input = document.querySelector("#chat-input");
       const messages = document.querySelector("#messages");
       document.querySelector("#year").textContent = new Date().getFullYear();

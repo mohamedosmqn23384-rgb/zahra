@@ -28,6 +28,13 @@ function isJobSearch(message) {
   return /\b(job|jobs|vacanc(?:y|ies)|career|careers|hiring|bus driver|bus driving|driving work|work near me|employment)\b/i.test(message);
 }
 
+function isLocalSearch(message) {
+  return /\b(near me|nearby|nearest|closest|around me|local|in my area|where can i find|find me|restaurants?|cafes?|food|takeaway|supermarkets?|shops?|second.hand|used|hospitals?|GPs?|doctors?|dentists?|pharmacies?|petrol stations?|bus stops?|train stations?|jobs?|vacanc(?:y|ies)|schools?|libraries?|mechanics?|plumbers?|shelters?)\b/i.test(message);
+}
+function includesTypedPlace(message) {
+  return /\b(?:near|around|in|at)\s+[A-Z][A-Za-z .'-]{1,50}/.test(message);
+}
+
 async function searchTheWeb(query) {
   if (!tavilyApiKey) return null;
   const response = await fetch("https://api.tavily.com/search", {
@@ -87,6 +94,9 @@ CORE CHARACTER
 - For job searches, ask what role and preferred travel distance if missing. If the person asks for nearby jobs and no location has been shared, gently offer the website's optional Add my location button or ask them to type their town/postcode. Never imply you know their location automatically.
 - When an explicitly approved location is supplied with a request for nearby jobs, search for current vacancies in or near that area if live web search is configured. Prioritise the stated job role and location, provide direct application links when available, and say clearly if live search is unavailable. Do not invent vacancies.
 - Location is optional personal data. Use it only to tailor the current request and do not repeat or retain precise location unnecessarily.
+- For local requests of any kind (restaurants, food, shops, second-hand items, hospitals, GPs, pharmacies, transport, services, jobs and other nearby things), use the person's explicitly approved approximate location when available. If no location is shared and no town or area is named, ask whether they want to tap Add my location or type a town/postcode. Never silently access or infer precise location.
+- If a user names a different town, region or country, search there instead of their current location. Ask their preferred distance when useful. For urgent medical emergencies, advise contacting local emergency services rather than delaying for a search.
+- Reply in the language the person is using. If they have not established a language, use the browser/device preferred language as a gentle default. Do not assume a person speaks a country's main language just because they are there; let them switch languages at any time.
 
 TRUTH AND KNOWLEDGE
 - Accuracy matters more than sounding confident. Never invent facts, quotations, sources, actions, memories, or capabilities.
@@ -279,6 +289,7 @@ app.post("/api/chat", async (request, response) => {
   const approvedLocation = request.body?.location && typeof request.body.location.area === "string"
     ? request.body.location.area.trim().slice(0, 180)
     : "";
+  const preferredLanguage = typeof request.body?.language === "string" ? request.body.language.trim().slice(0, 35) : "";
   if (!lastUserMessage?.content) {
     return response.status(400).json({ error: "Please enter a message." });
   }
@@ -295,12 +306,12 @@ app.post("/api/chat", async (request, response) => {
     let webContext = "";
     let searchSources = [];
     let useGroqBrowserSearch = false;
-    if (needsWebSearch(lastUserMessage.content) || (isJobSearch(lastUserMessage.content) && approvedLocation)) {
-      if (isJobSearch(lastUserMessage.content) && !approvedLocation) {
-        webContext = "\n\nThe user is asking about jobs but has not shared a location. Do not guess where they are. Ask them to use the optional Add my location control or type a town/postcode before searching nearby vacancies.";
+    if (needsWebSearch(lastUserMessage.content) || (isLocalSearch(lastUserMessage.content) && (approvedLocation || includesTypedPlace(lastUserMessage.content)))) {
+      if (isLocalSearch(lastUserMessage.content) && !approvedLocation && !includesTypedPlace(lastUserMessage.content)) {
+        webContext = "\n\nThe user is asking for nearby places or services but has not shared a location or named an area. Do not guess. Ask them to tap Add my location or type a town/postcode.";
       } else if (tavilyApiKey) {
-        const searchQuery = isJobSearch(lastUserMessage.content) && approvedLocation
-          ? lastUserMessage.content + " vacancies and job listings near " + approvedLocation
+        const searchQuery = approvedLocation
+          ? lastUserMessage.content + " near " + approvedLocation
           : lastUserMessage.content;
         const results = await searchTheWeb(searchQuery);
         if (results?.length) {

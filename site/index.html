@@ -484,7 +484,35 @@
       @media(max-width:480px) { .sign-companion-panel { align-items:flex-start; gap:10px; padding:11px; } .sign-avatar-wrap { flex-basis:62px; height:82px; } .sign-avatar { transform:scale(.9); } .sign-companion-copy select { font-size:11px; } }
       @media(prefers-reduced-motion:reduce) { .sign-avatar { animation:none; } .sign-toggle-chevron { transition:none; } }
     </style>
-</head>
+
+    <style>
+      /* A compact, calm chat layout: writing sits directly beneath Zahra's Z. */
+      .chat { padding:22px !important; }
+      .chat-presence {
+        position:static !important; width:100% !important; margin:0 0 8px !important;
+        display:flex !important; flex-direction:column !important;
+        align-items:flex-start !important; gap:7px !important;
+      }
+      .chat-presence .presence-orb { width:48px; height:48px; font-size:32px; }
+      .chat-presence .presence-caption { text-align:left; }
+      .chat-presence .chat-form {
+        order:initial !important; width:100%; margin:3px 0 0 !important;
+        padding:0 0 12px !important; border:0 !important;
+        border-bottom:1px solid #ffffff19 !important;
+      }
+      .chat-presence .chat-form input { min-height:42px; padding:10px 13px; }
+      .chat .messages { order:2; }
+      .sign-companion-tools { margin:8px 0 0; }
+      .sign-companion-toggle { padding:8px 12px; font-size:11px; }
+      .sign-companion-panel { margin-top:8px; }
+      @media(max-width:760px) {
+        .chat { padding:16px !important; }
+        .chat-presence { align-items:flex-start !important; }
+        .chat-presence .chat-form { width:100%; }
+      }
+    </style>
+
+  </head>
   <body>
     <header class="shell topbar">
       <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
@@ -535,20 +563,19 @@
             <div class="chat-presence" aria-live="polite">
               <div class="presence-orb" aria-hidden="true">Z</div>
               <span class="presence-caption" id="presence-caption">Here with you</span>
+              <form class="chat-form" id="chat-form" onsubmit="return false;">
+                <label class="sr-only" for="chat-input">Write your question to Zahra</label>
+                <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Write to Zahra…" required>
+                <button class="send" type="submit" aria-label="Send written question to Zahra">↑</button>
+              </form>
             </div>
-            <div class="write-question-label">Or write your question</div>
-            <form class="chat-form" id="chat-form" onsubmit="return false;">
-              <label class="sr-only" for="chat-input">Write your question to Zahra</label>
-              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Type or write a question…" required>
-              <button class="send" type="submit" aria-label="Send written question to Zahra">↑</button>
-            </form>
             <div class="language-welcome" role="note" aria-label="Multilingual welcome">
               <span class="language-welcome-icon" aria-hidden="true">🌍</span>
-              <span><strong>Talk to me in any language</strong><small>Type or speak naturally. Every language and dialect is welcome — I’ll do my best to understand.</small></span>
+              <span><strong>Every language is welcome</strong><small>Write or speak naturally. I’ll do my best to understand.</small></span>
             </div>
             <div class="sign-companion-tools">
               <button class="sign-companion-toggle" id="sign-companion-toggle" type="button" aria-expanded="false" aria-controls="sign-companion-panel">
-                <span aria-hidden="true">🤟</span> Sign-language companion <span class="sign-toggle-chevron" aria-hidden="true">⌄</span>
+                <span aria-hidden="true">🤟</span> Sign with Zahra <span class="sign-toggle-chevron" aria-hidden="true">⌄</span>
               </button>
             </div>
             <section class="sign-companion-panel" id="sign-companion-panel" hidden aria-label="Sign-language companion">
@@ -561,7 +588,7 @@
               </div>
               <div class="sign-companion-copy">
                 <strong>Your signing companion</strong>
-                <p>Choose your preferred sign language.</p>
+                <p>Choose a sign language and meet your signing companion.</p>
                 <label class="sr-only" for="sign-language-choice">Choose a sign language</label>
                 <select id="sign-language-choice">
                   <option value="">Choose a sign language</option>

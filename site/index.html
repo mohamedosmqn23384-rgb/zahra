@@ -481,6 +481,7 @@
       <style>
       /* Voice conversation controls */
       .voice-language-label{align-self:center;color:#8e4934;font-size:11px;font-weight:650}.voice-tools select{min-height:36px;max-width:190px;padding:7px 10px;border:1px solid #edc8b3;border-radius:999px;color:#7f422f;background:#fffaf6;font-size:11px}.voice-language-note{flex-basis:100%;color:#897a70;font-size:10px;line-height:1.5}.voice-tools{flex-wrap:wrap}
+.map-tools{margin:9px 0;padding:12px;border:1px solid #edcdbb;border-radius:13px;background:#fffaf6}.map-tools[hidden]{display:none}.map-tools-row,.map-destination-row{display:flex;flex-wrap:wrap;gap:7px}.map-tools button{min-height:36px;padding:7px 11px;border:1px solid #edc8b3;border-radius:999px;color:#8e4934;background:#fff;font-size:11px;font-weight:650;cursor:pointer}.map-tools label{display:block;margin:10px 0 5px;color:#8e4934;font-size:11px;font-weight:650}.map-destination-row input{flex:1;min-width:140px;min-height:36px;padding:8px 10px;border:1px solid #ead9cd;border-radius:9px;color:#302720;background:white;font-size:12px}.map-tools p{margin:7px 0 0;color:#897a70;font-size:10px;line-height:1.5}
       .talk-button { min-width:145px; }
       .chat[data-state="listening"] .talk-button { background:#c85b39; color:white; }
       @media(max-width:760px) { .talk-button { min-width:0; } }
@@ -755,6 +756,12 @@
             <div class="location-tools">
               <button id="add-location" type="button">⌖ My location</button>
               <span id="location-status" role="status">Optional · only used when you allow it</span>
+            </div>
+            <div class="map-tools" id="map-tools" hidden>
+              <div class="map-tools-row"><button type="button" id="open-map">Open map ↗</button><button type="button" id="find-nearby">Find nearby places</button></div>
+              <label for="map-destination">Get directions to</label>
+              <div class="map-destination-row"><input id="map-destination" maxlength="180" placeholder="Enter a place or address"><button type="button" id="open-directions">Directions ↗</button></div>
+              <p>Google Maps opens separately. Your location is used only after you allow it.</p>
             </div>
             <section class="weather-panel" id="weather-panel" aria-label="Local weather">
               <div class="weather-heading"><div><span class="weather-eyebrow">YOUR AREA</span><h3>Local weather</h3><p id="weather-place">Add your location to see your forecast.</p></div><span class="weather-symbol" aria-hidden="true">☀</span></div>
@@ -1294,6 +1301,30 @@
       setPresence("idle");
 
       let approvedLocation = null;
+      let approvedCoordinates = null;
+      const mapTools = document.querySelector("#map-tools");
+      const mapDestination = document.querySelector("#map-destination");
+      document.querySelector("#open-map")?.addEventListener("click", () => {
+        if (!approvedCoordinates) return;
+        const query = encodeURIComponent(approvedCoordinates.latitude + "," + approvedCoordinates.longitude);
+        window.open("https://www.google.com/maps/search/?api=1&query=" + query, "_blank", "noopener,noreferrer");
+      });
+      document.querySelector("#open-directions")?.addEventListener("click", () => {
+        const destination = mapDestination.value.trim();
+        if (!approvedCoordinates || !destination) {
+          mapDestination.focus();
+          return;
+        }
+        const origin = encodeURIComponent(approvedCoordinates.latitude + "," + approvedCoordinates.longitude);
+        const target = encodeURIComponent(destination);
+        window.open("https://www.google.com/maps/dir/?api=1&origin=" + origin + "&destination=" + target, "_blank", "noopener,noreferrer");
+      });
+      document.querySelector("#find-nearby")?.addEventListener("click", () => {
+        if (!approvedLocation) return;
+        input.value = "Find useful nearby places and services around " + approvedLocation.area + ". Include opening hours and reliable links where available.";
+        form.requestSubmit();
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
       const addLocationButton = document.querySelector("#add-location");
       const locationStatus = document.querySelector("#location-status");
       const weatherPlace = document.querySelector("#weather-place");
@@ -1354,6 +1385,8 @@
             const area = [place.city || place.locality || place.principalSubdivision, place.countryName].filter(Boolean).join(", ");
             if (!area) throw new Error("Could not identify your nearby area.");
             approvedLocation = { area: area.slice(0, 180) };
+            approvedCoordinates = { latitude, longitude };
+            mapTools.hidden = false;
             locationStatus.textContent = "Location added: " + approvedLocation.area;
             await loadLocalWeather(latitude, longitude, approvedLocation.area);
           } catch (error) {
@@ -1362,6 +1395,8 @@
           } finally { addLocationButton.disabled = false; }
         }, (error) => {
           approvedLocation = null;
+          approvedCoordinates = null;
+          mapTools.hidden = true;
           locationStatus.textContent = error.code === 1 ? "Location permission was not granted. You can type your town instead." : "Couldn’t get your location. Please try again or type your town.";
           weatherStatus.textContent = "Allow location access to see local weather.";
           addLocationButton.disabled = false;

@@ -180,7 +180,7 @@ app.post("/api/create-checkout-session", async (request, response) => {
   if (!stripeSecret) {
     return response.status(503).json({ error: "Zahra Plus payments are being prepared. Checkout is not open yet." });
   }
-  if (!stripeSecret.startsWith("sk_test_") && !stripeSecret.startsWith("sk_live_")) {
+  if (!stripeSecret.startsWith("sk_test_")) {
     return response.status(503).json({ error: "The payment provider is not configured correctly. Please try again later." });
   }
   try {

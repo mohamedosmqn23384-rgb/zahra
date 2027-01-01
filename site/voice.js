@@ -63,43 +63,92 @@
     mic.replaceWith(fresh);
     mic = fresh;
   }
+  // Make the microphone the main voice-conversation control.
+  const voiceStyle = document.createElement("style");
+  voiceStyle.textContent = `
+    .tools #voice-input {
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      min-height:48px;padding:0 20px;border:0;border-radius:999px;
+      background:#e96843;color:#fff;font-size:14px;font-weight:700;
+      box-shadow:0 5px 18px #e9684340;cursor:pointer;
+      transition:transform .15s ease,background .15s ease,box-shadow .15s ease;
+    }
+    .tools #voice-input::before { content:"🎙";font-size:18px; }
+    .tools #voice-input:hover { background:#d85d3b;transform:translateY(-1px); }
+    .tools #voice-input.is-listening {
+      background:#a9342e;box-shadow:0 0 0 5px #e9684340;
+      animation:zahra-mic-pulse 1.25s ease-in-out infinite;
+    }
+    .tools #voice-input.is-listening::before { content:"●";font-size:13px; }
+    .tools #voice-input:disabled { opacity:.65;cursor:not-allowed; }
+    @keyframes zahra-mic-pulse { 50% { box-shadow:0 0 0 9px #e9684320; } }
+    @media(prefers-reduced-motion:reduce) { .tools #voice-input { animation:none;transition:none; } }
+  `;
+  document.head.append(voiceStyle);
+
   if (mic && Recognition) {
-    mic.textContent = "Speak to Zahra";
+    let recognition = null;
+    let listening = false;
+    let heardSpeech = false;
+    mic.textContent = "Tap to speak";
+    mic.setAttribute("aria-label", "Tap to speak to Zahra");
+    mic.setAttribute("aria-pressed", "false");
     mic.addEventListener("click", () => {
-      // Let the visitor interrupt spoken replies naturally before speaking.
+      if (listening && recognition) {
+        mic.textContent = "Finishing…";
+        recognition.stop();
+        return;
+      }
+      // Stop any reply so the visitor can speak naturally.
       window.speechSynthesis?.cancel();
-      const recognition = new Recognition();
+      recognition = new Recognition();
+      heardSpeech = false;
       recognition.lang = language.value;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
-      mic.disabled = true;
-      mic.textContent = "Listening…";
+      listening = true;
+      mic.classList.add("is-listening");
+      mic.setAttribute("aria-pressed", "true");
+      mic.textContent = "Listening… tap to finish";
+      if (status) status.textContent = "I'm listening. Speak now.";
       recognition.onresult = event => {
-        const transcript = event.results?.[0]?.[0]?.transcript;
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
         if (transcript) {
+          heardSpeech = true;
           input.value = transcript;
-          form.requestSubmit();
         }
       };
       recognition.onerror = event => {
         if (status) status.textContent = event.error === "not-allowed"
-          ? "Microphone permission is blocked. Allow it in your browser settings."
-          : "I couldn't hear that. Please try again or type your message.";
+          ? "Microphone permission is blocked. Allow microphone access in your browser settings."
+          : "I couldn't hear that. Please tap the microphone and try again.";
       };
       recognition.onend = () => {
-        mic.disabled = false;
-        mic.textContent = "Speak to Zahra";
+        listening = false;
+        mic.classList.remove("is-listening");
+        mic.setAttribute("aria-pressed", "false");
+        mic.textContent = "Tap to speak";
+        if (heardSpeech && input.value.trim()) {
+          if (status) status.textContent = "Sending your message to Zahra…";
+          form.requestSubmit();
+        } else if (status) {
+          status.textContent = "No speech detected. Tap the microphone and try again.";
+        }
+        recognition = null;
       };
       try { recognition.start(); }
       catch {
-        mic.disabled = false;
-        mic.textContent = "Speak to Zahra";
+        listening = false;
+        mic.classList.remove("is-listening");
+        mic.setAttribute("aria-pressed", "false");
+        mic.textContent = "Tap to speak";
         if (status) status.textContent = "Voice input could not start. Please try again.";
       }
     });
   } else if (mic) {
-    mic.textContent = "Voice input unavailable in this browser";
+    mic.textContent = "Voice not supported here";
     mic.disabled = true;
+    mic.title = "Try opening Zahra in Chrome on Android or a supported browser.";
   }
 
   function chooseVoice(lang) {

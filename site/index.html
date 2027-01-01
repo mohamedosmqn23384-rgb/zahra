@@ -469,6 +469,9 @@
       .sign-companion-copy p { margin:4px 0 8px; color:#76675e; font:12px/1.5 var(--sans); }
       .sign-companion-copy select { width:100%; min-height:36px; padding:7px 10px; border:1px solid #e8d5c8; border-radius:9px; color:#49382f; background:#fff; font:12px var(--sans); }
       .sign-companion-note { display:block; margin-top:8px; color:#88766a; font:10px/1.5 var(--sans); }
+      .write-question-label { order:0; margin-top:13px; color:#f4c8ad; font:600 11px var(--sans); }
+      .sign-type-instead { display:block; width:100%; margin-top:9px; padding:9px 11px; border:1px solid #e8c4b1; border-radius:10px; color:#8e4934; background:#fff; text-align:left; font:600 11px var(--sans); cursor:pointer; }
+      .sign-type-instead:hover { background:#fff0e6; }
       .sign-camera-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
       .sign-camera-actions button { min-height:34px; padding:7px 11px; border:1px solid #e8c4b1; border-radius:999px; color:#8e4934; background:#fff; font:600 11px var(--sans); cursor:pointer; }
       .sign-camera-actions .sign-camera-start { color:white; border-color:#b85e43; background:#b85e43; }
@@ -573,13 +576,15 @@
                   <span class="sign-camera-live" id="sign-camera-live">Camera preview</span>
                 </div>
                 <span class="sign-companion-note" id="sign-companion-note" role="status">Choose a sign language, then enable your camera if you wish. Camera preview stays on this device; sign recognition is not connected yet.</span>
-                <p class="sign-camera-hint">Until sign recognition is ready, please type your question in Zahra’s chat. We will not send or record camera video.</p>
+                <button class="sign-type-instead" id="sign-type-instead" type="button">Prefer to type? Write your question instead</button>
+                <p class="sign-camera-hint">You can write, speak, or use sign language when recognition is available. Camera preview does not interpret signs yet.</p>
               </div>
             </section>
+            <div class="write-question-label">Or write your question</div>
             <form class="chat-form" id="chat-form" onsubmit="return false;">
-              <label class="sr-only" for="chat-input">Your message</label>
-              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra anything…" required>
-              <button class="send" type="submit" aria-label="Send message">↑</button>
+              <label class="sr-only" for="chat-input">Write your question to Zahra</label>
+              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Type or write a question…" required>
+              <button class="send" type="submit" aria-label="Send written question to Zahra">↑</button>
             </form>
             <div class="location-tools">
               <button id="add-location" type="button">⌖ Add my location</button>
@@ -1202,6 +1207,13 @@
       signCameraStop?.addEventListener("click", () => {
         stopSignCamera();
         signCompanionNote.textContent = "Camera is off. You can turn it on again whenever you wish.";
+      });
+      document.querySelector("#sign-type-instead")?.addEventListener("click", () => {
+        stopSignCamera();
+        signCompanionPanel.hidden = true;
+        signCompanionToggle.setAttribute("aria-expanded", "false");
+        input.focus();
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
       });
       signCompanionToggle?.addEventListener("click", () => {
         if (signCompanionPanel.hidden) stopSignCamera();

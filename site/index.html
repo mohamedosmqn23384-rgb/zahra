@@ -1,71 +1,894 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8f6f1"><meta name="description" content="Meet Zahra AI: a warm, multilingual assistant for questions, ideas, voice and everyday help. Install Zahra on your phone or computer.">
-<meta name="robots" content="index,follow"><meta name="google-adsense-account" content="ca-pub-6696270052583816"><link rel="canonical" href="https://zahra-ai-home.onrender.com/">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zahra">
-<meta property="og:type" content="website"><meta property="og:title" content="Zahra AI — your thoughtful AI companion"><meta property="og:description" content="Ask, learn, create and explore with Zahra. Try it free and install it on your device."><meta property="og:url" content="https://zahra-ai-home.onrender.com/"><meta property="og:site_name" content="Zahra AI"><meta property="og:image" content="https://zahra-ai-home.onrender.com/icon.svg"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Zahra AI — your thoughtful AI companion"><meta name="twitter:description" content="Ask, learn, create and explore with Zahra. Try it free.">
-<title>Zahra AI — your thoughtful AI companion</title>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zahra AI","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android, iOS, Windows, macOS","url":"https://zahra-ai-home.onrender.com/","description":"A warm AI assistant for questions, ideas, voice and everyday help.","creator":[{"@type":"Person","name":"Mohamed Abdi Osman"},{"@type":"Person","name":"Muna Abdi Osman"}],"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
-<style>
-:root{color-scheme:light;--ink:#252321;--muted:#706b65;--paper:#f8f6f1;--white:#fffefa;--orange:#e96843;--dark:#282724;--peach:#f4c8ad;--line:#e9e4dc;--serif:Georgia,"Times New Roman",serif;--sans:"Avenir Next",Avenir,"Segoe UI",sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}.shell{width:min(1100px,calc(100% - 40px));margin:auto}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.04em}.mark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:white;font:italic 21px var(--serif)}nav{display:flex;align-items:center;gap:24px;color:var(--muted);font-size:13px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--dark);color:white;font-size:13px;font-weight:650;cursor:pointer}.btn:hover{background:#a94b32}.btn.light{background:white;color:var(--ink);border:1px solid var(--line)}.btn.orange{background:var(--orange)}.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:35px;padding:76px 0 82px;min-height:510px}.eyebrow,.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#b74c2e}.hero h1{font:400 clamp(52px,7vw,82px)/.98 var(--serif);letter-spacing:-.06em;margin:20px 0}.hero h1 em{color:var(--orange);font-weight:400}.lead{max-width:510px;color:var(--muted);font-size:16px;line-height:1.8}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}.art{min-height:330px;display:grid;place-items:center;position:relative}.sun{width:min(300px,70vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#ffe7c8,#f4b58e 48%,#df6948);box-shadow:0 30px 70px #bd684022}.sun span{font:italic 170px/.8 var(--serif);color:#fff9ed}.float{position:absolute;padding:13px 16px;background:#fffefa;border:1px solid white;border-radius:13px;box-shadow:0 12px 35px #49372615;font-size:12px}.float.a{top:24px;right:0}.float.b{bottom:18px;left:0}.section{padding:65px 0;border-top:1px solid var(--line)}h2{font:400 clamp(34px,4vw,48px)/1.1 var(--serif);letter-spacing:-.045em;margin:12px 0}.sub{color:var(--muted);font-size:14px;line-height:1.8;max-width:650px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}.tile{padding:23px;border:1px solid var(--line);border-radius:16px;background:var(--white);min-height:145px}.tile b{font:400 22px var(--serif)}.tile p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:0}.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}.quick-card{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:18px}.quick-card h3{font:400 20px var(--serif);margin:0 0 7px}.quick-card p{color:var(--muted);font-size:12px;line-height:1.65;min-height:40px}.quick-card button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 13px;font-size:12px;font-weight:650;cursor:pointer}.quick-card button:hover{border-color:var(--orange);color:#a94b32}
-.install{background:#f1e7dc;border:1px solid #ead8c8;border-radius:20px;padding:30px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:25px}.install p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.7}.install-actions{display:flex;flex-wrap:wrap;gap:10px}.help{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.7}.help details{padding:12px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:650;color:var(--ink)}
-.demo{background:var(--dark);color:#fffaf3;padding:75px 0}.demo-layout{display:grid;grid-template-columns:.75fr 1.25fr;gap:50px;align-items:center}.demo .kicker{color:#e9a98e}.demo-copy{color:#c8c2b8;font-size:13px;line-height:1.8}.status{display:inline-block;margin-top:12px;border:1px solid #ffffff30;border-radius:7px;padding:8px 10px;color:#ded8cf;font-size:11px}.chat{padding:20px;border:1px solid #ffffff26;border-radius:18px;background:#34332f}.chathead{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #ffffff20;font-size:12px}.messages{height:220px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:17px 0}.msg{max-width:86%;padding:11px 13px;border-radius:12px;background:#45443e;color:#f4eee5;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:var(--peach);color:#292723}.msg.error{border:1px solid #d88970}.msg small{display:block;color:#e5a78d;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}.msg.user small{color:#78503f}.chatform{display:flex;gap:9px;border-top:1px solid #ffffff20;padding-top:13px}.chatform input{min-width:0;flex:1;border:1px solid #ffffff2a;border-radius:99px;padding:12px 14px;background:#282724;color:white;outline:none}.chatform button{width:43px;border:0;border-radius:50%;background:var(--peach);font-size:20px}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.tools button,.memory button{border:1px solid #ffffff30;border-radius:99px;background:transparent;color:var(--peach);padding:8px 11px;font-size:11px}.memory{margin-top:12px;border:1px solid #ffffff25;border-radius:10px;padding:12px;font-size:11px;color:#d8d1c6}.memory summary{color:var(--peach)}.memory textarea{width:100%;margin:10px 0;background:#282724;color:white;border:1px solid #ffffff30;border-radius:8px;padding:10px}.hint{font-size:10px;color:#aaa49a;text-align:center;line-height:1.6}.pricing{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}.plan{border:1px solid var(--line);border-radius:16px;background:var(--white);padding:25px}.price{font:400 34px var(--serif);margin:12px 0}.plan ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:2}.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#fbe9df;color:#a94b32;font-size:10px;font-weight:700}.footer{padding:26px 0;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px}.footer a{text-decoration:underline}
-@media(max-width:760px){.shell{width:calc(100% - 32px)}nav a:not(.navbtn){display:none}.quick-grid{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr;padding:55px 0 50px;gap:8px}.art{min-height:270px}.sun{width:230px}.sun span{font-size:130px}.grid{grid-template-columns:1fr}.install{display:block;padding:23px}.install-actions{margin-top:17px}.demo-layout{grid-template-columns:1fr;gap:25px}.pricing{grid-template-columns:1fr}.section{padding:52px 0}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6696270052583816" crossorigin="anonymous"></script>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6f1">
+    <meta name="description" content="Meet Zahra, a warm AI assistant for questions, ideas and everyday help. Visit the website and try chatting with Zahra.">
+    <meta name="robots" content="index, follow">
+    <meta name="google-adsense-account" content="ca-pub-6696270052583816">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6696270052583816" crossorigin="anonymous"></script>
+    <link rel="canonical" href="https://zahra-ai-home.onrender.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Zahra AI">
+    <meta property="og:title" content="Zahra AI — a warm place to ask, explore and discover">
+    <meta property="og:description" content="Meet Zahra, a warm AI assistant for questions, ideas and everyday help. Visit the website and try chatting with Zahra.">
+    <meta property="og:url" content="https://zahra-ai-live.onrender.com/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Zahra AI">
+    <meta name="twitter:description" content="A warm AI assistant for questions, ideas and everyday help.">
+    <title>Zahra AI — a warm place to ask, explore and discover</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #242323;
+        --muted: #6c6965;
+        --paper: #f8f6f1;
+        --white: #fffefa;
+        --orange: #e96843;
+        --orange-dark: #bb4728;
+        --peach: #f4c8ad;
+        --line: #e9e4dc;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-decoration: none; }
+      button, input { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+      .topbar {
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 650; letter-spacing: -.05em; }
+      .brand-mark {
+        width: 31px; height: 31px; display: grid; place-items: center;
+        border-radius: 50%; color: white; background: var(--orange);
+        font: 18px var(--serif); font-style: italic;
+      }
+      .nav { display: flex; align-items: center; gap: 34px; color: var(--muted); font-size: 13px; }
+      .nav a:hover { color: var(--ink); }
+      .nav .nav-cta { padding: 11px 17px; border: 1px solid #d8d1c7; border-radius: 999px; color: var(--ink); }
+      .hero {
+        min-height: 570px; padding: 86px 0 74px;
+        display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 40px;
+      }
+      .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--orange-dark); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+      .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+      h1 { max-width: 610px; margin: 22px 0 20px; font: 400 clamp(54px, 7vw, 82px)/.99 var(--serif); letter-spacing: -.065em; }
+      h1 em { color: var(--orange); font-weight: 400; }
+      .hero-copy { max-width: 430px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+      .hero-actions { display: flex; align-items: center; gap: 22px; margin-top: 31px; }
+      .button {
+        min-height: 48px; display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+        padding: 0 21px; border: 0; border-radius: 999px; color: white;
+        background: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+        transition: transform .18s ease, background .18s ease;
+      }
+      .button:hover { transform: translateY(-2px); background: var(--orange-dark); }
+      .text-link { color: var(--muted); font-size: 13px; }
+      .text-link span { padding-left: 5px; color: var(--orange); }
+      .art { position: relative; min-height: 370px; display: grid; place-items: center; }
+      .sun {
+        position: relative; width: min(340px, 76vw); aspect-ratio: 1; border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, #ffe6c8 0, #f8c79e 35%, #ed8a60 72%, #de6747 100%);
+        box-shadow: inset -20px -20px 55px #b8493530, 0 35px 75px #ba694424;
+      }
+      .sun::before, .sun::after { content: ""; position: absolute; border: 1px solid #dc77554a; border-radius: 50%; }
+      .sun::before { inset: -22px; }
+      .sun::after { inset: -43px; border-color: #dc775526; }
+      .sun-letter { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -56%); color: #fff9eb; font: italic 175px/.8 var(--serif); letter-spacing: -.12em; }
+      .sun-link { display:block; cursor:pointer; text-decoration:none; transition:transform .25s ease, box-shadow .25s ease; }
+      .sun-link:hover { transform:scale(1.035); box-shadow:0 42px 85px #ba69443d; }
+      .sun-cta { position:absolute; left:50%; bottom:23px; transform:translateX(-50%); white-space:nowrap; padding:9px 14px; border:1px solid #ffffff9c; border-radius:999px; color:#fffaf3; background:#a94a35a8; font:600 11px var(--sans); letter-spacing:.02em; }
+      .download-section { padding:75px 0 90px; }
+      .download-layout { display:grid; grid-template-columns:1fr 1fr; gap:35px; align-items:center; margin-top:22px; }
+      .download-layout h2 { font-size:clamp(35px,5vw,52px); margin-bottom:14px; }
+      .download-layout p { color:var(--muted); font-size:14px; line-height:1.8; max-width:440px; }
+      .download-card { display:flex; align-items:center; gap:20px; padding:25px; border:1px solid var(--line); border-radius:17px; background:var(--white); }
+      .download-z { width:70px; height:70px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%; color:white; background:var(--orange); font:italic 49px var(--serif); }
+      .download-card strong { font:400 24px var(--serif); }
+      .download-card .button { margin-top:5px; }
+      .download-card .install-help { margin:12px 0 0; font-size:10px; line-height:1.6; }
+      @media(max-width:760px) { .download-layout { grid-template-columns:1fr; gap:18px; } .download-section { padding:55px 0 70px; } .download-card { padding:18px; gap:14px; } .download-z { width:55px; height:55px; font-size:39px; } }
+
+      .float-card {
+        position: absolute; z-index: 1; padding: 14px 17px; border: 1px solid #ffffffb0;
+        border-radius: 14px; background: #fffefaed; box-shadow: 0 12px 35px #49372612;
+        font-size: 12px; line-height: 1.5;
+      }
+      .float-card strong { display: block; margin-bottom: 3px; font-size: 12px; }
+      .float-card.one { top: 32px; right: 0; transform: rotate(3deg); }
+      .float-card.two { bottom: -28px; left: 3px; transform: none; color: var(--muted); }
+      .tiny-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #72a27c; }
+      .section-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+      .features { padding: 32px 0 95px; border-top: 1px solid var(--line); }
+      .features-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin: 22px 0 30px; }
+      h2 { margin: 0; font: 400 clamp(32px, 4vw, 45px)/1.1 var(--serif); letter-spacing: -.045em; }
+      .features-head p { max-width: 360px; margin: 0 0 3px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+      .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .feature {
+        min-height: 170px; padding: 24px; border: 1px solid var(--line); border-radius: 15px; background: var(--white);
+      }
+      .feature-icon { width: 33px; height: 33px; display: grid; place-items: center; margin-bottom: 25px; border-radius: 10px; color: var(--orange-dark); background: #fbe9df; font-size: 15px; }
+      .feature h3 { margin: 0 0 8px; font: 400 21px var(--serif); letter-spacing: -.025em; }
+      .feature p { max-width: 270px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+      .demo { padding: 84px 0 90px; color: #fffaf3; background: #282724; }
+      .demo-layout { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 70px; }
+      .demo .section-label { color: #e9a98e; }
+      .demo h2 { max-width: 390px; margin: 18px 0; font-size: 48px; }
+      .demo-copy { max-width: 380px; color: #c4c0b9; font-size: 13px; line-height: 1.8; }
+      .demo-note { display: inline-flex; margin-top: 14px; padding: 7px 10px; border: 1px solid #ffffff2a; border-radius: 6px; color: #d3cec5; font-size: 10px; letter-spacing: .03em; }
+      .chat {
+        padding: 22px; border: 1px solid #ffffff22; border-radius: 18px;
+        background: #33322e; box-shadow: 0 18px 60px #00000024;
+      }
+      .chat-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 17px; border-bottom: 1px solid #ffffff19; }
+      .chat-actions { display:flex; align-items:center; gap:10px; }
+      .talk-button { border:0; border-radius:999px; padding:9px 15px; color:#282724; background:#f4c8ad; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+      .talk-button:disabled { opacity:.55; cursor:not-allowed; }
+      .chat[data-state="listening"] .talk-button { color:#fffaf3; background:#b84c30; }
+      .chat-brand { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; }
+      .chat-brand .brand-mark { width: 26px; height: 26px; font-size: 15px; }
+      .demo-tag { color: #c6c1b6; font-size: 10px; }
+      .messages { min-height: 205px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; padding: 20px 0; }
+      .message { max-width: 83%; padding: 12px 14px; border-radius: 12px; background: #41403b; color: #ede9e1; font-size: 12px; line-height: 1.65; }
+      .message.user { align-self: flex-end; color: #272622; background: #f4c8ad; }
+      .message.error { border: 1px solid #d88970; color: #ffe0d5; }
+      .message-label { display: block; margin-bottom: 4px; color: #dfa489; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+      .message.user .message-label { color: #6d4738; }
+      .chat-form { display: flex; gap: 9px; padding-top: 13px; border-top: 1px solid #ffffff19; }
+      .chat-form input { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #ffffff21; border-radius: 999px; outline: none; color: white; background: #282724; font-size: 12px; }
+      .chat-form input:focus { border-color: #e99a7c; }
+      .chat-form input::placeholder { color: #aaa59c; }
+      .send { width: 42px; height: 42px; flex: 0 0 auto; border: 0; border-radius: 50%; color: #282724; background: #f4c8ad; font-size: 18px; cursor: pointer; }
+
+      .voice-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+      .voice-tools button { border:1px solid #ffffff2a; border-radius:999px; padding:8px 12px; color:#f4c8ad; background:transparent; font-size:11px; cursor:pointer; }
+      .voice-tools button:disabled { opacity:.45; cursor:not-allowed; }
+      .memory-note { margin:8px 0 0; color:#aaa59c; font-size:9px; text-align:center; }
+      .memory-panel { margin-top:12px; padding:12px; border:1px solid #ffffff22; border-radius:10px; color:#d7d1c7; font-size:11px; }
+      .memory-panel summary { cursor:pointer; color:#f4c8ad; }
+      .memory-panel textarea { display:block; width:100%; margin:10px 0 8px; padding:10px; border:1px solid #ffffff28; border-radius:8px; color:white; background:#282724; font:inherit; resize:vertical; }
+      .memory-panel button { border:1px solid #ffffff2a; border-radius:999px; padding:7px 11px; color:#f4c8ad; background:transparent; font-size:10px; cursor:pointer; }
+      .memory-panel #memory-status { margin-left:9px; color:#aaa59c; font-size:9px; }
+      .chat-hint { margin: 10px 0 0; color: #aaa59c; font-size: 9px; text-align: center; }
+      .footer { padding: 24px 0; }
+      .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .footer .brand { font-size: 15px; }
+      .footer .brand-mark { width: 25px; height: 25px; font-size: 15px; }
+      .footer p { margin: 0; color: var(--muted); font-size: 10px; }
+
+      /* Keep the conversation inside the page so it never covers other sections */
+      .demo-layout { grid-template-columns: .8fr 1.2fr; }
+      .demo-layout > div:first-child { max-width: 390px; }
+      .chat {
+        position: relative; z-index: 1; width: 100%; max-height: none;
+        overflow: visible; padding: 22px 22px 22px 94px;
+        border-color: #ffffff22; box-shadow: 0 18px 60px #00000024;
+        display: flex; flex-direction: column;
+      }
+      .chat-presence {
+        position: absolute; top: 72px; left: 17px; width: 62px;
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+        color: #d9d3c9; font-size: 9px; letter-spacing: .04em;
+      }
+      .presence-orb {
+        position: relative; width: 58px; height: 58px; display: grid; place-items: center;
+        border: 1px solid #f4c8ad9c; border-radius: 50%;
+        color: #fff8ed; background: radial-gradient(circle at 32% 26%, #f6c5a5, #e96843 72%, #a83e28);
+        box-shadow: 0 0 0 5px #e968431c, 0 8px 25px #e9684340;
+        font: italic 39px/.9 Georgia, serif;
+        animation: zahra-idle 3.2s ease-in-out infinite;
+      }
+      .presence-orb::after {
+        content: ""; position: absolute; inset: -7px; border: 1px solid #f4c8ad45;
+        border-radius: 50%; opacity: .8;
+      }
+      .chat[data-state="listening"] .presence-orb { animation: zahra-listen .9s ease-in-out infinite alternate; }
+      .chat[data-state="thinking"] .presence-orb { animation: zahra-think 1.4s linear infinite; }
+      .chat[data-state="speaking"] .presence-orb { animation: zahra-speak .42s ease-in-out infinite alternate; }
+      .chat[data-state="listening"] .presence-orb::after,
+      .chat[data-state="speaking"] .presence-orb::after { animation: zahra-ring 1.1s ease-out infinite; }
+      .presence-caption { text-align: center; white-space: nowrap; color: #e9a98e; }
+      @keyframes zahra-idle { 0%,100% { transform: translateY(0); box-shadow: 0 0 0 5px #e968431c, 0 8px 25px #e9684340; } 50% { transform: translateY(-3px); box-shadow: 0 0 0 8px #e9684324, 0 10px 30px #e9684350; } }
+      @keyframes zahra-listen { from { transform: scale(1); } to { transform: scale(1.09); } }
+      @keyframes zahra-think { to { transform: rotate(360deg); } }
+      @keyframes zahra-speak { from { transform: scale(.96); } to { transform: scale(1.08); } }
+      @keyframes zahra-ring { from { transform: scale(.85); opacity: .8; } to { transform: scale(1.3); opacity: 0; } }
+      .chat .chat-form {
+        order: 1; margin-top: 13px; padding-top: 0; padding-bottom: 13px;
+        border-top: 0; border-bottom: 1px solid #ffffff19;
+      }
+      .chat .chat-form input { min-height: 46px; font-size: 13px; }
+      .chat .messages { order: 2; min-height: 160px; max-height: 280px; padding: 14px 0; }
+      .chat .voice-tools { order: 3; gap: 6px; }
+      .chat .voice-tools button { padding: 7px 9px; }
+      .chat .memory-panel { order: 4; }
+      .chat .memory-note, .chat .chat-hint { order: 5; line-height: 1.5; }
+      @media (max-width: 760px) {
+        .demo-layout { display: block; }
+        .demo-layout > div:first-child { max-width: none; margin-bottom: 25px; }
+        .chat { width: 100%; max-height: none; padding: 16px; }
+        .chat-presence {
+          position: static; width: auto; margin: 0 0 12px;
+          flex-direction: row; justify-content: flex-start;
+        }
+        .presence-orb { width: 48px; height: 48px; font-size: 32px; }
+        .presence-caption { text-align: left; }
+        .chat .messages { max-height: 260px; min-height: 125px; }
+        .chat .chat-top { padding-bottom: 12px; }
+        .chat .message { max-width: 100%; }
+        .chat .voice-tools button { font-size: 10px; }
+        .chat .memory-panel { margin-top: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .presence-orb, .presence-orb::after { animation: none !important; }
+      }
+
+      :focus-visible { outline: 3px solid #e96843; outline-offset: 3px; }
+
+      @media (max-width: 760px) {
+        .shell { width: min(100% - 36px, 560px); }
+        .topbar { height: 70px; }
+        .nav { gap: 16px; }
+        .nav a:not(.nav-cta) { display: none; }
+        .nav .nav-cta { padding: 9px 13px; font-size: 11px; }
+        .hero { min-height: unset; padding: 63px 0 67px; grid-template-columns: 1fr; gap: 10px; }
+        .hero-copy { font-size: 14px; }
+        .art { min-height: 310px; margin-top: 8px; }
+        .sun { width: min(260px, 65vw); }
+        .sun-letter { font-size: 135px; }
+        .float-card.one { right: 2%; }
+        .float-card.two { left: 1%; }
+        .features { padding-bottom: 65px; }
+        .features-head { display: block; }
+        .features-head p { margin-top: 14px; }
+        .feature-grid { grid-template-columns: 1fr; }
+        .feature { min-height: 145px; }
+        .feature-icon { margin-bottom: 17px; }
+        .demo { padding: 66px 0; }
+        .demo-layout { grid-template-columns: 1fr; gap: 30px; }
+        .demo h2 { font-size: 42px; }
+        .chat { padding: 16px; }
+        .footer-inner { align-items: flex-start; flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  
+    <style>
+      /* Bright, open visual refresh: keep every chat element in its own space. */
+      :root {
+        --ink:#28231f; --muted:#746b63; --paper:#fffaf4; --white:#ffffff;
+        --orange:#ed7048; --orange-dark:#b94b2d; --peach:#ffe0ca; --line:#f0e4d9;
+      }
+      body { background:linear-gradient(180deg,#fffdf9 0%,#fff8f0 58%,#fffdf9 100%); color:var(--ink); }
+      .topbar { border-bottom-color:#f0e4d9; }
+      .nav .nav-cta { border-color:#e8c8b5; background:#fff7ef; }
+      .hero { min-height:560px; }
+      .hero-copy,.features-head p,.download-layout p { color:#6d625a; }
+      .button { background:linear-gradient(135deg,#ed7048,#d95736); box-shadow:0 8px 22px #d9573626; }
+      .button:hover { background:#b94b2d; }
+      .sun { box-shadow:inset -20px -20px 55px #b8493520,0 35px 75px #ba69442b; }
+      .float-card { border-color:#f5e4d8; background:#fffefa; box-shadow:0 14px 38px #6d3d2114; }
+      .features { border-top-color:#f0e4d9; }
+      .feature { border-color:#f0e4d9; background:#fff; box-shadow:0 10px 30px #6d3d2108; }
+      .feature-icon { background:#fff0e5; }
+      .demo { color:#302720; background:linear-gradient(135deg,#fff0e4 0%,#ffdfc8 48%,#ffece0 100%); }
+      .demo .section-label { color:#a64c30; }
+      .demo h2 { color:#302720; }
+      .demo-copy { color:#6d5549; }
+      .demo-note { border-color:#e9c4ae; color:#765647; background:#fff8f1a8; }
+      .chat {
+        position:relative; width:100%; max-height:none; overflow:visible;
+        padding:22px; border:1px solid #f1d8c8; border-radius:22px;
+        color:#332a24; background:#fffefa;
+        box-shadow:0 24px 65px #a65b3b20;
+        display:flex; flex-direction:column;
+      }
+      .chat-top { border-bottom-color:#f1e5dc; }
+      .chat-brand { color:#342820; }
+      .demo-tag { color:#88766a; }
+      .chat-presence {
+        position:static; width:auto; margin:15px 0 2px;
+        display:flex; flex-direction:row; align-items:center; justify-content:flex-start;
+        gap:12px; color:#6d5549; font-size:11px;
+      }
+      .presence-orb {
+        flex:0 0 auto; width:43px; height:43px; font-size:29px;
+        border-color:#f2b18f; box-shadow:0 0 0 5px #ed704817,0 7px 20px #d9573620;
+      }
+      .presence-orb::after { border-color:#ed70483b; }
+      .presence-caption { text-align:left; white-space:normal; color:#a64c30; font-weight:600; }
+      .chat .chat-form { order:1; margin-top:12px; padding:0 0 13px; border:0; border-bottom:1px solid #f1e5dc; }
+      .chat-form input { color:#302720; border-color:#ead9cd; background:#fff9f4; }
+      .chat-form input::placeholder { color:#9b8a7d; }
+      .chat-form input:focus { border-color:#e97850; box-shadow:0 0 0 3px #ed70481a; }
+      .send { color:white; background:#e96843; }
+      .chat .messages { order:2; min-height:150px; max-height:320px; padding:16px 2px; overflow-y:auto; }
+      .message { max-width:90%; overflow-wrap:anywhere; word-break:normal; color:#45382f; background:#f7eee7; }
+      .message.user { color:#542d20; background:#ffe0ca; }
+      .message-label { color:#b55234; }
+      .message.user .message-label { color:#8c432b; }
+      .message.error { color:#8b2f21; border-color:#e8a18c; background:#fff0eb; }
+      .chat .voice-tools { order:3; margin-top:2px; gap:8px; }
+      .voice-tools button,.memory-panel button {
+        border-color:#edc8b3; color:#a64c30; background:#fff7f0;
+      }
+      .talk-button { color:white; background:#e96843; box-shadow:0 5px 14px #d9573628; }
+      .chat[data-state="listening"] .talk-button { color:white; background:#a9442a; }
+      .memory-panel { border-color:#f0dfd4; color:#6d625a; background:#fffaf6; }
+      .memory-panel summary { color:#a64c30; }
+      .memory-panel textarea { border-color:#ead9cd; color:#332a24; background:#fff; }
+      .memory-note,.chat-hint { color:#897a70; }
+      .download-card { border-color:#f0e4d9; background:#fff; box-shadow:0 12px 32px #6d3d210a; }
+      .download-z { background:linear-gradient(135deg,#f7a47d,#df5f3c); }
+      .footer { border-top:1px solid #f0e4d9; }
+      @media(max-width:760px) {
+        .hero { padding-top:48px; }
+        .demo { padding:54px 0; }
+        .chat { padding:16px; }
+        .chat-presence { position:static; width:auto; margin:12px 0 2px; flex-direction:row; }
+        .chat .messages { min-height:120px; max-height:300px; }
+        .chat .message { max-width:100%; }
+        .chat-actions { gap:7px; }
+        .talk-button { padding:8px 11px; font-size:11px; }
+      }
+    </style>
+
+  
+    <style>
+      /* Final readability pass: decorative notes sit below the Z, never over text. */
+      .art {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:14px !important;
+        min-height:0 !important;
+        padding:24px 0 12px !important;
+      }
+      .art .sun {
+        flex:0 0 auto;
+        margin:0 auto 8px;
+      }
+      .art .float-card,
+      .art .float-card.one,
+      .art .float-card.two {
+        position:relative !important;
+        inset:auto !important;
+        left:auto !important;
+        right:auto !important;
+        top:auto !important;
+        bottom:auto !important;
+        transform:none !important;
+        z-index:2;
+        width:fit-content;
+        max-width:min(100%, 300px);
+        padding:13px 17px;
+        font-size:14px;
+        line-height:1.6;
+        overflow-wrap:anywhere;
+        text-align:left;
+      }
+      .art .float-card strong { font-size:13px; line-height:1.5; }
+      .hero-copy { font-size:16px; line-height:1.8; }
+      .chat .message { font-size:14px; line-height:1.7; overflow-wrap:anywhere; }
+      .chat .chat-form input { font-size:15px; }
+      .chat .talk-button, .chat .voice-tools button { font-size:12px; }
+      .demo-copy, .feature p, .features-head p, .download-layout p { font-size:14px; line-height:1.8; }
+      @media (max-width:760px) {
+        .art { gap:12px !important; padding:16px 0 8px !important; }
+        .art .sun { width:min(250px, 64vw); }
+        .art .float-card, .art .float-card.one, .art .float-card.two {
+          max-width:100%;
+          font-size:13px;
+        }
+        .hero-copy { font-size:15px; }
+        .chat { padding:16px !important; }
+        .chat .message { max-width:100%; font-size:14px; }
+        .chat .chat-top { gap:8px; flex-wrap:wrap; }
+        .chat-actions { flex-wrap:wrap; }
+      }
+    </style>
+
+      <style>
+      /* Voice conversation controls */
+      .talk-button { min-width:145px; }
+      .chat[data-state="listening"] .talk-button { background:#c85b39; color:white; }
+      @media(max-width:760px) { .talk-button { min-width:0; } }
+    </style>
 </head>
-<body>
-<header class="shell top"><a class="brand" href="#"><span class="mark">z</span>Zahra AI</a><nav><a href="#features">What Zahra does</a><a href="./guides.html">Free guides</a><a href="#install">Get the app</a><a class="btn navbtn" href="#try">Try Zahra</a></nav></header>
-<main>
-<section class="shell hero"><div><div class="eyebrow">A thoughtful AI companion</div><h1>Big ideas.<br>Everyday help.<br><em>A warmer way.</em></h1><p class="lead">Meet Zahra. Ask questions, explore ideas, learn something new and get help with everyday tasks—in a friendly space designed for everyone.</p><div class="actions"><a class="btn orange" href="#try">Start chatting <span>↗</span></a><a class="btn light" href="#install">Install Zahra ↓</a><button class="btn light" id="share-zahra" type="button">Share Zahra ↗</button></div></div><div class="art" aria-label="Zahra's warm orange emblem"><div class="sun"><span>z</span></div><div class="float a">✦ Your ideas welcome</div><div class="float b">Ask in your own words.</div></div></section>
-<section class="shell section" id="features"><div class="kicker">Made to be useful</div><h2>One place for a lot of possibilities.</h2><p class="sub">Start with a question. Zahra can help you think things through, write, plan, learn and explore. Features depend on your device and the services connected to Zahra.</p><div class="grid"><article class="tile"><b>Ask anything</b><p>Get clear explanations, practical ideas and help breaking a big task into smaller steps.</p></article><article class="tile"><b>Speak naturally</b><p>Use voice input and spoken replies where your browser and device support them.</p></article><article class="tile"><b>Make it yours</b><p>Keep optional chat history and personal notes on your own device.</p></article></div></section>
-<section class="shell section" id="quick-tools"><div class="kicker">A helpful place to start</div><h2>What can Zahra help you do?</h2><p class="sub">Choose a starting point. Zahra can help you draft, practise, translate and plan. Check important information before acting.</p><div class="quick-grid">
-<article class="quick-card"><h3>Write something</h3><p>Draft a clear email, letter, message or application.</p><button type="button" data-zahra-prompt="Help me write a clear, polite message. Ask me only for essential missing details and do not invent facts.">Start writing ↗</button></article>
-<article class="quick-card"><h3>Translate</h3><p>Understand a message or communicate in another language.</p><button type="button" data-zahra-prompt="Help me translate a message. Ask me which language I need and whether I want a formal or everyday tone.">Translate ↗</button></article>
-<article class="quick-card"><h3>Learn something</h3><p>Understand a subject with simple explanations and practice.</p><button type="button" data-zahra-prompt="Act as a patient tutor. Help me learn a subject step by step, using simple words and one practice question at a time. Ask what I want to learn.">Start learning ↗</button></article>
-<article class="quick-card"><h3>Plan my day</h3><p>Turn a busy day or big task into manageable steps.</p><button type="button" data-zahra-prompt="Help me make a realistic plan. Ask what I need to get done and any deadline, then give me a short list starting with the first action.">Make a plan ↗</button></article>
-<article class="quick-card"><h3>Improve my CV</h3><p>Organise your experience and prepare for job applications.</p><button type="button" data-zahra-prompt="Help me improve my CV honestly. Ask me to paste the section I want to improve, and never invent qualifications or work experience.">Improve my CV ↗</button></article>
-<article class="quick-card"><h3>Explore a business idea</h3><p>Think through an idea, customers, costs and next steps.</p><button type="button" data-zahra-prompt="Help me explore a small business idea. Ask what the idea is, then help me think through customers, costs, risks and a low-cost first step. Do not promise earnings.">Explore an idea ↗</button></article>
-</div></section>
-<section class="shell section" id="install"><div class="kicker">Take Zahra with you</div><h2>Install it. Open it like an app.</h2><p class="sub">Zahra can be installed from this website on supported phones and computers. Installation is free. No app-store listing is live yet.</p><div class="install"><div><strong id="install-title">Get Zahra on your device</strong><p id="install-copy">Add Zahra to your home screen for quick access, just like an app.</p></div><div class="install-actions"><button class="btn orange" id="install-button" type="button">Install Zahra</button><button class="btn light" id="install-help" type="button">How to install</button></div></div><div class="help"><details><summary>iPhone or iPad</summary><p>Open this website in Safari, tap the Share icon, choose “Add to Home Screen”, then tap Add.</p></details><details><summary>Android</summary><p>Open this website in Chrome. Tap “Install” if offered, or open the browser menu and choose “Install app” or “Add to Home screen”.</p></details><details><summary>Windows, Mac or Chromebook</summary><p>Open Zahra in a supported browser and use the install icon in the address bar or the browser menu’s “Install app” option.</p></details></div></section>
-<section class="demo" id="try"><div class="shell demo-layout"><div><div class="kicker">Say hello</div><h2>What would you like to explore?</h2><p class="demo-copy">Chat with Zahra here. For current information, answers depend on whether a live search service is configured. AI can make mistakes, so check important information.</p><span class="status" id="demo-status">Checking connection…</span></div><div class="chat"><div class="chathead"><strong><span class="mark" style="display:inline-grid;width:25px;height:25px;vertical-align:middle;margin-right:7px">z</span>Zahra</strong><span id="chat-status">connecting</span></div><div class="messages" id="messages" aria-live="polite"><div class="msg"><small>Zahra</small>Hi, I’m Zahra. What can I help you with today?</div></div><form class="chatform" id="chat-form"><input id="chat-input" maxlength="1000" autocomplete="off" placeholder="Write your message…" aria-label="Your message" required><button id="send" type="submit" aria-label="Send">↑</button></form><div class="tools"><button id="voice-input" type="button">Use voice</button><button id="voice-output" type="button">Read reply aloud</button><button id="download-chat" type="button">Download chat</button><button id="clear-chat" type="button">Clear chat</button></div><details class="memory"><summary>My notes for Zahra (this device)</summary><textarea id="saved-memory" maxlength="2000" rows="3" placeholder="Add preferences or notes…"></textarea><button id="save-memory" type="button">Save notes</button><button id="download-notes" type="button">Download notes</button><button id="clear-notes" type="button">Clear notes</button><span id="memory-status">Stored in this browser.</span></details><details class="memory" id="reminder-panel"><summary>My reminders (this device)</summary><p>Set a reminder and allow notifications. Reminders alert while Zahra is open; if the browser is closed, overdue reminders appear when you return.</p><label for="reminder-text">What should Zahra remind you about?</label><input id="reminder-text" maxlength="120" placeholder="e.g. Call the dentist" style="width:100%;margin:8px 0;background:#282724;color:white;border:1px solid #ffffff30;border-radius:8px;padding:10px"><label for="reminder-time">When?</label><input id="reminder-time" type="datetime-local" style="width:100%;margin:8px 0;background:#282724;color:white;border:1px solid #ffffff30;border-radius:8px;padding:10px"><button id="add-reminder" type="button">Add reminder</button><p id="reminder-status" role="status">Saved on this device only.</p><ul id="reminder-list" style="padding-left:20px"></ul></details><p class="hint">Your chat, notes and reminders are stored on this device in this browser. Notes and recent chat are sent with your message to the AI provider. You can download your chat and notes, and export reminders to your calendar. Do not enter passwords or payment details.</p></div></div></section>
-<section class="shell section" id="membership"><div class="kicker">A fair way to grow</div><h2>Start free. Grow with Zahra.</h2><p class="sub">Keep using Zahra for free, or support her development with Zahra Plus. We will add member benefits gradually and clearly explain each feature as it becomes available.</p><div class="pricing"><article class="plan"><span class="pill">AVAILABLE NOW</span><h3>Free</h3><div class="price">£0</div><ul><li>Chat with Zahra</li><li>Voice features where supported</li><li>Use the website on your devices</li></ul></article><article class="plan"><span class="pill">COMING SOON</span><h3>Zahra Plus</h3><div class="price">Coming soon</div><p class="help">We’re preparing something special. Zahra Plus will be announced when it’s ready.</p></article></div></section>
-</main>
-<footer class="shell footer"><a class="brand" href="#"><span class="mark">z</span>Zahra AI</a><span>Created by Mohamed Abdi Osman · Co-created by Muna Abdi Osman</span><span><a href="./guides.html">Guides</a> · <a href="./advertising.html">Advertising</a> · <a href="./partners.html">Partner with Zahra</a> · <a href="./privacy.html">Privacy</a> · <a href="mailto:Mohamedosmqn23384@gmail.com">Contact</a> · © <span id="year"></span></span></footer>
-<script>
-const API="https://zahra-ai-live.onrender.com/api";
-const $=s=>document.querySelector(s),form=$("#chat-form"),input=$("#chat-input"),messages=$("#messages"),chatStatus=$("#chat-status"),demoStatus=$("#demo-status");
-$("#share-zahra")?.addEventListener("click",async()=>{const data={title:"Zahra AI",text:"Meet Zahra AI — a friendly assistant for questions, ideas, writing and everyday help.",url:"https://zahra-ai-home.onrender.com/"};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.url);$("#share-zahra").textContent="Link copied ✓"}else window.prompt("Copy Zahra website address:",data.url)}catch(error){if(error.name!=="AbortError")$("#share-zahra").textContent="Copy: zahra-ai-home.onrender.com"}});
-$("#year").textContent=new Date().getFullYear();
-function addMessage(text,who,isError=false){const el=document.createElement("div");el.className="msg"+(who==="You"?" user":"")+(isError?" error":"");const label=document.createElement("small");label.textContent=who;const body=document.createElement("span");body.textContent=text;el.append(label,body);messages.append(el);messages.scrollTop=messages.scrollHeight;return el}
-function addSources(sources){if(!Array.isArray(sources)||!sources.length)return;const wrap=document.createElement("div");wrap.style.cssText="margin:8px 0 12px 12px;padding:10px 12px;border-left:2px solid #e96843;font-size:12px;color:#d8d1c6";const label=document.createElement("div");label.textContent="Sources";label.style.cssText="font-weight:700;margin-bottom:6px;color:#f4c8ad";wrap.append(label);for(const source of sources.slice(0,5)){try{const url=new URL(source.url);if(!["https:","http:"].includes(url.protocol))continue;const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent=String(source.title||url.hostname).slice(0,180);link.style.cssText="display:block;color:#fffefa;text-decoration:underline;margin:4px 0";wrap.append(link)}catch{}}if(wrap.childElementCount>1){messages.append(wrap);messages.scrollTop=messages.scrollHeight}}
-const historyKey="zahra-chat-history-v1",notesKey="zahra-saved-notes-v1";let conversation=[],savedMemory="",lastReply="";
-try{conversation=JSON.parse(localStorage.getItem(historyKey)||"[]");if(!Array.isArray(conversation))conversation=[];conversation=conversation.filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string").slice(-20);for(const m of conversation)addMessage(m.content,m.role==="user"?"You":"Zahra");lastReply=[...conversation].reverse().find(x=>x.role==="assistant")?.content||"";savedMemory=localStorage.getItem(notesKey)||"";$("#saved-memory").value=savedMemory}catch{conversation=[]}
-$("#save-memory").addEventListener("click",()=>{savedMemory=$("#saved-memory").value.trim().slice(0,2000);try{if(savedMemory)localStorage.setItem(notesKey,savedMemory);else localStorage.removeItem(notesKey);$("#memory-status").textContent="Saved on this device."}catch{$("#memory-status").textContent="Browser storage unavailable."}});
-$("#clear-notes").addEventListener("click",()=>{savedMemory="";$("#saved-memory").value="";try{localStorage.removeItem(notesKey);$("#memory-status").textContent="Notes cleared from this device."}catch{$("#memory-status").textContent="Could not clear browser storage."}});
-$("#clear-chat").addEventListener("click",()=>{conversation=[];lastReply="";try{localStorage.removeItem(historyKey)}catch{}messages.replaceChildren();addMessage("Hi, I’m Zahra. What can I help you with today?","Zahra");window.speechSynthesis?.cancel?.()});
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Recognition)$("#voice-input").disabled=true;
-$("#voice-input").addEventListener("click",()=>{if(!Recognition)return;const rec=new Recognition();rec.lang="en-GB";rec.interimResults=false;$("#voice-input").textContent="Listening…";rec.onresult=e=>{input.value=e.results[0][0].transcript;input.focus()};rec.onerror=()=>chatStatus.textContent="voice unavailable";rec.onend=()=>$("#voice-input").textContent="Use voice";rec.start()});
-function selectVoice(){const vs=speechSynthesis.getVoices();return vs.find(v=>/^en-(KE|ZA|NG|GH|ZW|UG|TZ)/i.test(v.lang)&&/female|woman/i.test(v.name))||vs.find(v=>/^en-(KE|ZA|NG|GH|ZW|UG|TZ)/i.test(v.lang))||vs.find(v=>/^en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))}
-$("#voice-output").addEventListener("click",()=>{if(!lastReply||!window.speechSynthesis)return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);const v=selectVoice();if(v){u.voice=v;u.lang=v.lang} else u.lang="en-GB";u.rate=.9;u.pitch=1.06;speechSynthesis.speak(u)});
-async function checkStatus(){try{const r=await fetch(API+"/health",{cache:"no-store"});const s=await r.json();chatStatus.textContent=s.ai==="ready"?(s.web_search==="configured"?"AI connected · search ready":"AI connected") :s.ai==="provider_error"?"AI key rejected":s.ai==="provider_unreachable"?"Provider unavailable":"AI setup needed";demoStatus.textContent=s.ai==="ready"?(s.web_search==="configured"?"AI and web search are connected. Ask Zahra for current information and check the source links.":"AI connection verified. Send Zahra a message."):"The chat service needs its AI connection checked. Please try again later."}catch{chatStatus.textContent="offline";demoStatus.textContent="Could not check the server connection."}}
-let lastSubmittedAt=0,lastSubmittedText="";
-form.addEventListener("submit",async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;const now=Date.now();if(now-lastSubmittedAt<1800||(text===lastSubmittedText&&now-lastSubmittedAt<6000)){chatStatus.textContent="Please wait a moment before sending again.";return}lastSubmittedAt=now;lastSubmittedText=text;addMessage(text,"You");input.value="";$("#send").disabled=true;input.disabled=true;chatStatus.textContent="replying…";try{const r=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[...conversation,{role:"user",content:text}],memory:savedMemory})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Zahra could not respond.");addMessage(d.reply,"Zahra");addSources(d.sources);conversation.push({role:"user",content:text},{role:"assistant",content:d.reply});conversation=conversation.slice(-20);lastReply=d.reply;try{localStorage.setItem(historyKey,JSON.stringify(conversation))}catch{}chatStatus.textContent="AI ready"}catch(err){addMessage(err.message,"Zahra",true);chatStatus.textContent="connection problem"}finally{$("#send").disabled=false;input.disabled=false;input.focus()}});
+  <body>
+    <header class="shell topbar">
+      <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#about">The idea</a>
+        <a href="#experience">Try Zahra</a>
+        <a class="nav-cta" href="#experience">Say hello <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
 
+    <main>
+      <section class="shell hero" id="about">
+        <div>
+          <div class="eyebrow">A thoughtful little corner of the internet</div>
+          <h1>A little clarity,<br>whenever you <em>need it.</em></h1>
+          <p class="hero-copy">Meet Zahra: a warm space for curious questions, fresh ideas, and those moments when you just need a place to start.</p>
+          <div class="hero-actions">
+            <a class="button" href="#experience" id="hero-talk">Talk to Zahra <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#how-it-works">Get to know Zahra<span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="art" aria-label="A warm, sun-inspired Zahra illustration">
+          <a class="sun sun-link" href="#experience" aria-label="Meet Zahra and start chatting"><span class="sun-letter" aria-hidden="true">z</span><span class="sun-cta">Tap to meet Zahra ↗</span></a>
+          <div class="float-card one"><strong><span class="tiny-dot"></span>Here for the little things</strong>Ideas, questions, and what-ifs.</div>
+          <div class="float-card two">Take a breath.<br>Start anywhere.</div>
+        </div>
+      </section>
 
-document.querySelectorAll("[data-zahra-prompt]").forEach(button=>button.addEventListener("click",()=>{input.value=button.dataset.zahraPrompt;document.querySelector("#try").scrollIntoView({behavior:"smooth"});setTimeout(()=>input.focus(),350)}));
-checkStatus();
-let installPrompt=null;const installButton=$("#install-button");
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false;$("#install-copy").textContent="Your device supports quick installation. Add Zahra to your home screen.";});
-window.addEventListener("appinstalled",()=>{installPrompt=null;installButton.textContent="Zahra installed";installButton.disabled=true;$("#install-copy").textContent="Zahra has been added to your device."});
-installButton.addEventListener("click",async()=>{if(!installPrompt){$("#install-title").textContent="Use the install instructions below";document.querySelector("#install .help").scrollIntoView({behavior:"smooth"});return}installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice.outcome==="accepted")installButton.textContent="Installing…";installPrompt=null});
-$("#install-help").addEventListener("click",()=>document.querySelector("#install .help").scrollIntoView({behavior:"smooth"}));
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-</script><script src="./voice.js" defer></script><script src="./reminders.js" defer></script><script src="./assistant-tools.js" defer></script>
-</body></html>
+      <section class="demo" id="experience">
+        <div class="shell demo-layout">
+          <div>
+            <div class="section-label">A first hello</div>
+            <h2>Curiosity looks good on you.</h2>
+            <p class="demo-copy">Ask questions, get practical advice, or explore an idea with Zahra. Connect an OpenAI key to give her a real AI brain.</p>
+            <span class="demo-note" id="demo-status">Connecting to Zahra…</span>
+          </div>
+          <div class="chat" aria-label="Zahra interactive demo">
+            <div class="chat-top">
+              <div class="chat-brand"><span class="brand-mark" aria-hidden="true">z</span>Zahra</div>
+              <div class="chat-actions">
+                <span class="demo-tag" id="chat-status">connecting</span>
+                <button class="talk-button" id="voice-input" type="button" aria-label="Press to speak to Zahra">🎙 Talk</button>
+              </div>
+            </div>
+            <div class="chat-presence" aria-live="polite">
+              <div class="presence-orb" aria-hidden="true">Z</div>
+              <span class="presence-caption" id="presence-caption">Here with you</span>
+            </div>
+            <form class="chat-form" id="chat-form">
+              <label class="sr-only" for="chat-input">Your message</label>
+              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra anything…" required>
+              <button class="send" type="submit" aria-label="Send message">↑</button>
+            </form>
+            <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
+              <div class="message"><span class="message-label">Zahra</span>Hi, I’m Zahra. What would you like help with today?</div>
+            </div>
+            <div class="voice-tools"><button id="voice-output" type="button">Read last reply aloud</button><button id="clear-chat" type="button">Clear this device’s chat</button></div>
+            <details class="memory-panel">
+              <summary>Notes Zahra can remember on this device</summary>
+              <label class="sr-only" for="saved-memory">Your notes for Zahra</label>
+              <textarea id="saved-memory" maxlength="2000" rows="3" placeholder="For example: I prefer short answers. I am learning English."></textarea>
+              <button id="save-memory" type="button">Save my notes</button>
+              <span id="memory-status" role="status">Saved only in this browser.</span>
+            </details>
+            <p class="memory-note">Recent chat and saved notes stay in this browser on this device. Notes are sent with your chat to the AI provider so Zahra can use them.</p>
+            <p class="chat-hint">Zahra can make mistakes. Don’t share passwords or private information.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="shell features" id="how-it-works">
+        <div class="section-label">A companion for your curiosity</div>
+        <div class="features-head">
+          <h2>Bring a thought.<br>See where it goes.</h2>
+          <p>Zahra is a small beginning: a friendly place to explore, make sense of an idea, or find inspiration for your next step.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">✳</div>
+            <h3>Untangle a thought</h3>
+            <p>Start with whatever is on your mind. There’s no perfect way to ask.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">↗</div>
+            <h3>Find a fresh angle</h3>
+            <p>Turn a passing “what if?” into a new perspective or a place to begin.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">♡</div>
+            <h3>Make it your own</h3>
+            <p>A personal project, made with care. More good things can grow from here.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="shell download-section" id="get-zahra">
+        <div class="section-label">Take Zahra with you</div>
+        <div class="download-layout">
+          <div>
+            <h2>Keep Zahra close.</h2>
+            <p>Open Zahra on your phone whenever you need a hand. You can add this website to your phone’s home screen for quick access.</p>
+          </div>
+          <div class="download-card">
+            <span class="download-z">Z</span>
+            <div>
+              <strong>Zahra AI</strong>
+              <p>Quick access from your home screen</p>
+              <button class="button" id="install-zahra" type="button">Add Zahra to my phone</button>
+              <p class="install-help" id="install-help">On Android, open your browser menu and choose “Add to Home screen” or “Install app”. On iPhone, tap Share, then “Add to Home Screen”.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <div class="footer-inner">
+        <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
+        <p>Made with care. A little beginning by Mohamed.</p>
+        <p>© <span id="year"></span> Zahra</p>
+      </div>
+    </footer>
+    <style>.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+    <script>
+      const form = document.querySelector("#chat-form");
+      document.querySelectorAll('a[href="#experience"]').forEach((link) => {
+        link.addEventListener("click", () => {
+          if (link.classList.contains("sun-link")) return;
+          window.setTimeout(() => document.querySelector("#chat-input")?.focus(), 250);
+        });
+      });
+      document.querySelector("#install-zahra")?.addEventListener("click", async () => {
+        const help = document.querySelector("#install-help");
+        if (window.__zahraInstallPrompt) {
+          window.__zahraInstallPrompt.prompt();
+          await window.__zahraInstallPrompt.userChoice;
+          window.__zahraInstallPrompt = null;
+          return;
+        }
+        help.textContent = "To add Zahra: open your browser’s menu (⋮ on Android or Share on iPhone), then choose “Add to Home screen” or “Install app”.";
+      });
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        window.__zahraInstallPrompt = event;
+      });
+      const input = document.querySelector("#chat-input");
+      const messages = document.querySelector("#messages");
+      document.querySelector("#year").textContent = new Date().getFullYear();
+
+      function makeMessage(text, speaker) {
+        const message = document.createElement("div");
+        message.className = `message${speaker === "You" ? " user" : ""}`;
+        const label = document.createElement("span");
+        label.className = "message-label";
+        label.textContent = speaker;
+        const content = document.createElement("span");
+        content.textContent = text;
+        message.append(label, content);
+        return message;
+      }
+
+      function makeErrorMessage(text) {
+        const message = makeMessage(text, "Zahra");
+        message.classList.add("error");
+        return message;
+      }
+
+      const memoryKey = "zahra-chat-history-v1";
+      let conversation = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(memoryKey) || "[]");
+        if (Array.isArray(saved)) {
+          conversation = saved.filter((item) => item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string").slice(-20);
+          for (const item of conversation) messages.append(makeMessage(item.content, item.role === "user" ? "You" : "Zahra"));
+        }
+      } catch { conversation = []; }
+      function saveConversation() {
+        try { localStorage.setItem(memoryKey, JSON.stringify(conversation.slice(-20))); } catch { /* storage may be unavailable */ }
+      }
+      const voiceInput = document.querySelector("#voice-input");
+      const voiceOutput = document.querySelector("#voice-output");
+      const sunLink = document.querySelector(".sun-link");
+      const chatCard = document.querySelector(".chat");
+      let voiceActive = false;
+      let voiceBusy = false;
+      let recognition = null;
+      let recognitionRunning = false;
+      let restartVoiceTimer = null;
+      if (!("speechSynthesis" in window)) voiceOutput.disabled = true;
+      const clearChat = document.querySelector("#clear-chat");
+      const savedMemoryInput = document.querySelector("#saved-memory");
+      const saveMemoryButton = document.querySelector("#save-memory");
+      const memoryStatus = document.querySelector("#memory-status");
+      const notesKey = "zahra-saved-notes-v1";
+      let savedMemory = "";
+      try {
+        savedMemory = localStorage.getItem(notesKey) || "";
+        savedMemoryInput.value = savedMemory;
+      } catch { memoryStatus.textContent = "Browser storage is unavailable."; }
+      saveMemoryButton.addEventListener("click", () => {
+        savedMemory = savedMemoryInput.value.trim().slice(0, 2000);
+        try {
+          if (savedMemory) localStorage.setItem(notesKey, savedMemory);
+          else localStorage.removeItem(notesKey);
+          memoryStatus.textContent = savedMemory ? "Your notes are saved on this device." : "Your notes are cleared.";
+        } catch { memoryStatus.textContent = "Could not save notes in this browser."; }
+      });
+      let lastReply = [...conversation].reverse().find((item) => item.role === "assistant")?.content || "";
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function updateVoiceButton() {
+        voiceInput.textContent = voiceActive ? "■ Stop conversation" : "🎙 Start conversation";
+        voiceInput.setAttribute("aria-label", voiceActive ? "Stop voice conversation" : "Start voice conversation with Zahra");
+      }
+      function startListeningAgain() {
+        if (!voiceActive || voiceBusy || !Recognition || recognitionRunning) return;
+        clearTimeout(restartVoiceTimer);
+        restartVoiceTimer = setTimeout(() => {
+          if (!voiceActive || voiceBusy || recognitionRunning) return;
+          try {
+            recognition = new Recognition();
+            recognition.lang = "en-GB";
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.onstart = () => {
+              recognitionRunning = true;
+              voiceInput.textContent = "Listening… (tap to stop)";
+              setPresence("listening");
+              chatStatus.textContent = "listening";
+            };
+            recognition.onresult = (event) => {
+              const result = event.results[event.results.length - 1];
+              if (!result.isFinal || !result[0].transcript.trim()) return;
+              input.value = result[0].transcript.trim();
+              voiceBusy = true;
+              try { recognition.stop(); } catch {}
+              if (input.value) form.requestSubmit();
+            };
+            recognition.onerror = (event) => {
+              if (event.error !== "no-speech" && event.error !== "aborted") {
+                chatStatus.textContent = "voice input unavailable";
+              }
+            };
+            recognition.onend = () => {
+              recognitionRunning = false;
+              if (voiceActive && !voiceBusy) startListeningAgain();
+            };
+            recognition.start();
+          } catch {
+            recognitionRunning = false;
+            chatStatus.textContent = "Tap Start conversation to try voice again";
+            voiceActive = false;
+            updateVoiceButton();
+            setPresence("idle");
+          }
+        }, 450);
+      }
+      function stopVoiceConversation() {
+        voiceActive = false;
+        voiceBusy = false;
+        clearTimeout(restartVoiceTimer);
+        try { recognition?.stop(); } catch {}
+        recognitionRunning = false;
+        stopNaturalSpeech();
+        updateVoiceButton();
+        setPresence("idle");
+        chatStatus.textContent = "voice conversation stopped";
+      }
+      function startVoiceConversation() {
+        if (!Recognition) {
+          chatStatus.textContent = "Voice input is not supported in this browser";
+          return;
+        }
+        voiceActive = true;
+        voiceBusy = false;
+        updateVoiceButton();
+        startListeningAgain();
+      }
+      if (!Recognition) voiceInput.disabled = true;
+      voiceInput.addEventListener("click", () => {
+        if (voiceActive) stopVoiceConversation();
+        else startVoiceConversation();
+      });
+      sunLink?.addEventListener("click", () => {
+        setTimeout(startVoiceConversation, 550);
+      });
+      updateVoiceButton();
+      voiceOutput.addEventListener("click", async () => {
+        if (!lastReply) { chatStatus.textContent = "No reply to read aloud"; return; }
+        stopNaturalSpeech();
+        try {
+          await speakWithZahra(lastReply);
+          chatStatus.textContent = "Zahra's natural voice";
+        } catch (error) {
+          chatStatus.textContent = error.message;
+        }
+      });
+      clearChat.addEventListener("click", () => {
+        conversation = [];
+        lastReply = "";
+        try { localStorage.removeItem(memoryKey); } catch { /* storage may be unavailable */ }
+        messages.replaceChildren(makeMessage("Hi, I’m Zahra. What would you like help with today?", "Zahra"));
+        window.speechSynthesis?.cancel();
+      });
+      function cleanForSpeech(value) {
+        return String(value || "")
+          .replace(/```[\\s\\S]*?```/g, " Code omitted. ")
+          .replace(/!?\\[([^\\]]*)\\]\\((?:[^()]|\\([^()]*\\))*\\)/g, "$1")
+          .replace(/https?:\\/\\/\\S+/g, "")
+          .replace(/^\\s{0,3}#{1,6}\\s+/gm, "")
+          .replace(/^\\s*>\\s?/gm, "")
+          .replace(/^\\s*[-+•]\\s+/gm, "")
+          .replace(/^\\s*\\d+[.)]\\s+/gm, "")
+          .replace(/\\*{1,3}([^*]+)\\*{1,3}/g, "$1")
+          .replace(/_{1,3}([^_]+)_{1,3}/g, "$1")
+          .replace(/~~([^~]+)~~/g, "$1")
+          .replace(/\\\\([\\\\`*_{}\\[\\]()#+.!|>-])/g, "$1")
+          .replace(/[\\*_~#|]+/g, " ")
+          .replace(/<[^>]*>/g, " ")
+          .replace(/\\s+/g, " ")
+          .trim();
+      }
+
+      let speechRunId = 0;
+      let activeSpeechAudio = null;
+      function splitSpeechText(value) {
+        const words = cleanForSpeech(value).split(/\\s+/).filter(Boolean);
+        const chunks = [];
+        let chunk = "";
+        for (const word of words) {
+          const next = chunk ? chunk + " " + word : word;
+          if (next.length > 175 && chunk) {
+            chunks.push(chunk);
+            chunk = word;
+          } else chunk = next;
+        }
+        if (chunk) chunks.push(chunk);
+        return chunks;
+      }
+      async function speakWithZahra(value) {
+        const runId = ++speechRunId;
+        const chunks = splitSpeechText(value);
+        setPresence("speaking");
+        for (const chunk of chunks) {
+          if (runId !== speechRunId) return false;
+          const response = await fetch("https://zahra-ai-live.onrender.com/api/speech", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: chunk })
+          });
+          if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.error || "Zahra's natural voice is unavailable.");
+          }
+          const audioUrl = URL.createObjectURL(await response.blob());
+          const audio = new Audio(audioUrl);
+          activeSpeechAudio = audio;
+          try {
+            await new Promise((resolve, reject) => {
+              audio.onended = resolve;
+              audio.onerror = () => reject(new Error("Zahra's voice could not be played."));
+              audio.play().catch(reject);
+            });
+          } finally {
+            URL.revokeObjectURL(audioUrl);
+            if (activeSpeechAudio === audio) activeSpeechAudio = null;
+          }
+        }
+        if (runId === speechRunId) setPresence("idle");
+        return runId === speechRunId;
+      }
+      function stopNaturalSpeech() {
+        speechRunId += 1;
+        if (activeSpeechAudio) {
+          activeSpeechAudio.pause();
+          activeSpeechAudio = null;
+        }
+      }
+
+      const sendButton = form.querySelector(".send");
+      const chatStatus = document.querySelector("#chat-status");
+      const demoStatus = document.querySelector("#demo-status");
+      const presenceCaption = document.querySelector("#presence-caption");
+      function setPresence(state) {
+        document.querySelector(".chat").dataset.state = state;
+        presenceCaption.textContent = ({
+          idle: "Here with you",
+          listening: "Listening…",
+          thinking: "Thinking…",
+          speaking: "Speaking…"
+        })[state] || "Here with you";
+      }
+      setPresence("idle");
+
+      async function checkStatus() {
+        try {
+          const response = await fetch("https://zahra-ai-live.onrender.com/api/health");
+          const status = await response.json();
+          chatStatus.textContent = status.provider === "local"
+            ? "local AI ready"
+            : status.provider === "cloud_configured"
+              ? "cloud key configured"
+              : "AI setup needed";
+          demoStatus.textContent = status.provider === "local"
+            ? "Local AI is responding · Conversations stay on this machine"
+            : status.provider === "cloud_configured"
+              ? "AI key found · Send a message to verify the provider connection"
+              : "AI connection needed: add an API key in the hosting settings";
+        } catch {
+          chatStatus.textContent = "offline";
+          demoStatus.textContent = "Zahra’s server is offline. Please try again later.";
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        messages.append(makeMessage(text, "You"));
+        input.value = "";
+        sendButton.disabled = true;
+        input.disabled = true;
+        chatStatus.textContent = "thinking";
+        setPresence("thinking");
+        const typing = makeMessage("Thinking…", "Zahra");
+        messages.append(typing);
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+          const response = await fetch("https://zahra-ai-live.onrender.com/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: [...conversation, { role: "user", content: text }], memory: savedMemory })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Zahra could not respond.");
+          typing.remove();
+          messages.append(makeMessage(data.reply, "Zahra"));
+          conversation.push({ role: "user", content: text });
+          conversation.push({ role: "assistant", content: data.reply });
+          conversation = conversation.slice(-20);
+          lastReply = data.reply;
+          saveConversation();
+          chatStatus.textContent = data.provider === "local" ? "local AI ready" : "cloud AI ready";
+          if (voiceActive) {
+            voiceBusy = true;
+            try { recognition?.stop(); } catch {}
+            try {
+              await speakWithZahra(data.reply);
+            } catch (speechError) {
+              chatStatus.textContent = speechError.message;
+            }
+            if (voiceActive) {
+              voiceBusy = false;
+              startListeningAgain();
+            } else setPresence("idle");
+          } else setPresence("idle");
+        } catch (error) {
+          typing.remove();
+          messages.append(makeErrorMessage(error.message));
+          chatStatus.textContent = "could not connect";
+          if (voiceActive) {
+            voiceBusy = false;
+            startListeningAgain();
+          } else setPresence("idle");
+        } finally {
+          sendButton.disabled = false;
+          input.disabled = false;
+          messages.scrollTop = messages.scrollHeight;
+          if (!voiceActive) input.focus();
+        }
+      });
+
+      checkStatus();
+    </script>
+  <footer style="padding:22px 24px;text-align:center;color:#777;font:12px sans-serif"><a href="./advertising.html">Advertising</a> · <a href="./privacy.html">Privacy</a> · <a href="mailto:Mohamedosmqn23384@gmail.com">Contact Zahra</a></footer>
+  </body>
+</html>

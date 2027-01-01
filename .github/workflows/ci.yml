@@ -79,6 +79,12 @@ jobs:
             sleep 10
           done
           node -e 'const s=require("/tmp/zahra-status.json"); if(s.app!=="online" || s.ai!=="ready") { console.error("Zahra AI provider is not ready:", s); process.exit(1); } console.log("Public API and AI provider are responding.");'
+      - name: Verify secure account endpoint rejects anonymous access
+        shell: bash
+        run: |
+          status=$(curl --silent --show-error --output /tmp/zahra-account.json --write-out '%{http_code}' https://zahra-ai-live.onrender.com/api/account)
+          test "$status" = "401"
+          grep -q 'Please sign in' /tmp/zahra-account.json
       - name: Verify public website and learning resources
         shell: bash
         run: |

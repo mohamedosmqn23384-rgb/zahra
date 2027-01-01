@@ -968,14 +968,17 @@
       voiceOutput.addEventListener("click", async () => {
         if (!lastReply) { chatStatus.textContent = "No reply to read aloud"; return; }
         stopNaturalSpeech();
+        const speechTask = speakWithZahra(lastReply);
+        const runId = speechRunId;
         try {
-          await speakWithZahra(lastReply);
-          chatStatus.textContent = "Zahra's natural voice";
+          const completed = await speechTask;
+          if (completed && runId === speechRunId) chatStatus.textContent = "Zahra's natural voice";
         } catch (error) {
+          if (runId !== speechRunId) return;
           try {
-            await speakWithDeviceVoice(lastReply);
-            chatStatus.textContent = "Zahra is using your phone's gentle voice";
-          } catch { chatStatus.textContent = error.message; }
+            await speakWithDeviceVoice(lastReply, runId);
+            if (runId === speechRunId) chatStatus.textContent = "Zahra is using your phone's gentle voice";
+          } catch { if (runId === speechRunId) chatStatus.textContent = error.message; }
         }
       });
       const stopTalkingButton = document.querySelector("#stop-talking");
@@ -987,7 +990,6 @@
         recognition = null;
         recognitionRunning = false;
         stopNaturalSpeech();
-        window.speechSynthesis?.cancel();
         setPresence("idle");
         updateVoiceButton();
         chatStatus.textContent = "Zahra has stopped speaking.";
@@ -1030,6 +1032,7 @@
 
       let speechRunId = 0;
       let activeSpeechAudio = null;
+      let activeSpeechUtterance = null;
       function splitSpeechText(value) {
         const words = cleanForSpeech(value).split(/\s+/).filter(Boolean);
         const chunks = [];
@@ -1055,33 +1058,41 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: chunk })
           });
+          if (runId !== speechRunId) return false;
           if (!response.ok) {
             const error = await response.json().catch(() => ({}));
             throw new Error(error.error || "Zahra's natural voice is unavailable.");
           }
-          const audioUrl = URL.createObjectURL(await response.blob());
+          const blob = await response.blob();
+          if (runId !== speechRunId) return false;
+          const audioUrl = URL.createObjectURL(blob);
           const audio = new Audio(audioUrl);
           activeSpeechAudio = audio;
           try {
             await new Promise((resolve, reject) => {
               audio.onended = resolve;
+              audio.onpause = () => { if (runId !== speechRunId) resolve(); };
               audio.onerror = () => reject(new Error("Zahra's voice could not be played."));
               audio.play().catch(reject);
             });
           } finally {
             URL.revokeObjectURL(audioUrl);
             if (activeSpeechAudio === audio) activeSpeechAudio = null;
-          }        }
+          }
+          if (runId !== speechRunId) return false;
+        }
         if (runId === speechRunId) setPresence("idle");
         return runId === speechRunId;
       }
-      function speakWithDeviceVoice(value) {
+      function speakWithDeviceVoice(value, runId = speechRunId) {
         return new Promise((resolve, reject) => {
+          if (runId !== speechRunId) { resolve(false); return; }
           if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
             reject(new Error("Your browser does not provide a built-in speaking voice."));
             return;
           }
           const utterance = new SpeechSynthesisUtterance(cleanForSpeech(value));
+          activeSpeechUtterance = utterance;
           const voices = window.speechSynthesis.getVoices();
           const preferred = voices.find((voice) => /en-GB/i.test(voice.lang) && /female|serena|kate|samantha|google uk english/i.test(voice.name))
             || voices.find((voice) => /en-GB/i.test(voice.lang))
@@ -1090,8 +1101,9 @@
           utterance.rate = 0.92;
           utterance.pitch = 1.02;
           utterance.volume = 1;
-          utterance.onend = resolve;
-          utterance.onerror = () => reject(new Error("Your phone could not play Zahra's voice."));
+          utterance.onend = () => { if (activeSpeechUtterance === utterance) activeSpeechUtterance = null; resolve(true); };
+          utterance.onerror = () => { if (activeSpeechUtterance === utterance) activeSpeechUtterance = null; reject(new Error("Your phone could not play Zahra's voice.")); };
+          if (runId !== speechRunId) { resolve(false); return; }
           window.speechSynthesis.cancel();
           window.speechSynthesis.speak(utterance);
         });
@@ -1100,9 +1112,17 @@
       function stopNaturalSpeech() {
         speechRunId += 1;
         if (activeSpeechAudio) {
-          activeSpeechAudio.pause();
+          const audio = activeSpeechAudio;
           activeSpeechAudio = null;
+          audio.pause();
+          try { audio.currentTime = 0; } catch {}
         }
+        if (activeSpeechUtterance) {
+          activeSpeechUtterance.onend = null;
+          activeSpeechUtterance.onerror = null;
+          activeSpeechUtterance = null;
+        }
+        window.speechSynthesis?.cancel();
       }
 
       const sendButton = form.querySelector(".send");
@@ -1199,13 +1219,17 @@
           chatStatus.textContent = data.provider === "local" ? "local AI ready" : "cloud AI ready";
           if (voiceActive) {
             voiceBusy = true;
+            const speechTask = speakWithZahra(data.reply);
+            const speechId = speechRunId;
             try {
-              await speakWithZahra(data.reply);
+              const completed = await speechTask;
+              if (!completed || speechId !== speechRunId) return;
             } catch (speechError) {
+              if (speechId !== speechRunId) return;
               try {
-                await speakWithDeviceVoice(data.reply);
-                chatStatus.textContent = "Zahra is using your phone's gentle voice";
-              } catch { chatStatus.textContent = speechError.message; }
+                await speakWithDeviceVoice(data.reply, speechId);
+                if (speechId === speechRunId) chatStatus.textContent = "Zahra is using your phone's gentle voice";
+              } catch { if (speechId === speechRunId) chatStatus.textContent = speechError.message; }
             }
             if (voiceActive) {
               voiceBusy = false;

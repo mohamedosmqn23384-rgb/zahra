@@ -978,6 +978,7 @@
       }
       const voiceInput = document.querySelector("#voice-input");
       const voiceOutput = document.querySelector("#voice-output");
+      const chatCard = document.querySelector(".chat");
       const deafModeToggle = document.querySelector("#deaf-mode-toggle");
       const visualUpdate = document.querySelector("#visual-update");
       let deafFriendlyMode = false;
@@ -1002,7 +1003,6 @@
       });
       applyDeafFriendlyMode();
       const sunLink = document.querySelector(".sun-link");
-      const chatCard = document.querySelector(".chat");
       let voiceActive = false;
       let voiceBusy = false;
       let recognition = null;
@@ -1131,7 +1131,7 @@
         const runId = speechRunId;
         try {
           const completed = await speechTask;
-          if (completed && runId === speechRunId) chatStatus.textContent = "Zahra's natural voice";
+          if (completed && runId === speechRunId) chatStatus.textContent = "Zahra is using your phone's voice";
         } catch (error) {
           if (runId !== speechRunId) return;
           try {
@@ -1208,40 +1208,10 @@
       }
       async function speakWithZahra(value) {
         const runId = ++speechRunId;
-        const chunks = splitSpeechText(value);
         setPresence("speaking");
-        for (const chunk of chunks) {
-          if (runId !== speechRunId) return false;
-          const response = await fetch("https://zahra-ai-live.onrender.com/api/speech", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: chunk })
-          });
-          if (runId !== speechRunId) return false;
-          if (!response.ok) {
-            const error = await response.json().catch(() => ({}));
-            throw new Error(error.error || "Zahra's natural voice is unavailable.");
-          }
-          const blob = await response.blob();
-          if (runId !== speechRunId) return false;
-          const audioUrl = URL.createObjectURL(blob);
-          const audio = new Audio(audioUrl);
-          activeSpeechAudio = audio;
-          try {
-            await new Promise((resolve, reject) => {
-              audio.onended = resolve;
-              audio.onpause = () => { if (runId !== speechRunId) resolve(); };
-              audio.onerror = () => reject(new Error("Zahra's voice could not be played."));
-              audio.play().catch(reject);
-            });
-          } finally {
-            URL.revokeObjectURL(audioUrl);
-            if (activeSpeechAudio === audio) activeSpeechAudio = null;
-          }
-          if (runId !== speechRunId) return false;
-        }
+        const completed = await speakWithDeviceVoice(value, runId);
         if (runId === speechRunId) setPresence("idle");
-        return runId === speechRunId;
+        return completed && runId === speechRunId;
       }
       function speakWithDeviceVoice(value, runId = speechRunId) {
         return new Promise((resolve, reject) => {

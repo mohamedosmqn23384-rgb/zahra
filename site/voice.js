@@ -236,9 +236,42 @@
     return score >= 2 ? best : language.value;
   }
 
+  // Animate Zahra's Z emblem while the spoken reply is playing.
+  const speakingStyle = document.createElement("style");
+  speakingStyle.textContent = `
+    .mark, .sun span { transform-origin:center; }
+    body.zahra-speaking .mark {
+      animation: zahra-z-voice 650ms ease-in-out infinite alternate;
+      box-shadow: 0 0 0 5px #e9684322, 0 0 24px #e9684380;
+    }
+    body.zahra-speaking .sun {
+      animation: zahra-sun-voice 900ms ease-in-out infinite alternate;
+      box-shadow: 0 30px 70px #bd684044, 0 0 35px #e9684360;
+    }
+    body.zahra-speaking .sun span {
+      animation: zahra-z-voice 520ms ease-in-out infinite alternate;
+      text-shadow: 0 0 18px #fff;
+    }
+    @keyframes zahra-z-voice {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.10) rotate(2deg); }
+    }
+    @keyframes zahra-sun-voice {
+      from { transform: scale(1); filter:brightness(1); }
+      to { transform: scale(1.045); filter:brightness(1.12); }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      body.zahra-speaking .mark, body.zahra-speaking .sun,
+      body.zahra-speaking .sun span { animation:none; }
+    }
+  `;
+  document.head.append(speakingStyle);
+  const setSpeaking = active => document.body.classList.toggle("zahra-speaking", Boolean(active));
+
   function speak(text, lang) {
     const cleanText = cleanSpeechText(text);
     if (!("speechSynthesis" in window) || !cleanText) return;
+    setSpeaking(false);
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = detectReplyLanguage(cleanText) || lang || language.value;
@@ -246,6 +279,9 @@
     utterance.pitch = 1.05;
     const voice = chooseVoice(utterance.lang);
     if (voice) utterance.voice = voice;
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }
 

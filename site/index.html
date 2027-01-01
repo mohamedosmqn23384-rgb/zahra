@@ -160,6 +160,10 @@
       .message.error { border: 1px solid #d88970; color: #ffe0d5; }
       .message-label { display: block; margin-bottom: 4px; color: #dfa489; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
       .message.user .message-label { color: #6d4738; }
+      .quick-prompts { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+      .quick-prompts button { border:1px solid #f0c9b7; border-radius:999px; padding:9px 13px; color:#8f4029; background:#fff8f2; font-size:12px; cursor:pointer; }
+      .quick-prompts button:hover,.quick-prompts button:focus-visible { background:#ffe9dc; border-color:#e96843; }
+      .quick-prompts-label { width:100%; color:#aaa59c; font-size:10px; letter-spacing:.04em; }
       .chat-form { display: flex; gap: 9px; padding-top: 13px; border-top: 1px solid #ffffff19; }
       .chat-form input { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #ffffff21; border-radius: 999px; outline: none; color: white; background: #282724; font-size: 12px; }
       .chat-form input:focus { border-color: #e99a7c; }
@@ -477,6 +481,15 @@
               <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra anything…" required>
               <button class="send" type="submit" aria-label="Send message">↑</button>
             </form>
+            <div class="quick-prompts" aria-label="Try a suggestion">
+              <span class="quick-prompts-label">TRY A SUGGESTION</span>
+              <button type="button" data-prompt="Help me create a professional CV. Please ask me for the information you need one question at a time.">Create a CV</button>
+              <button type="button" data-prompt="Help me write a clear, professional letter. Ask me what the letter is about and who it is for.">Write a letter</button>
+              <button type="button" data-prompt="Explain a subject in simple words, with an example. Ask me what I would like to learn.">Learn something</button>
+              <button type="button" data-prompt="Help me make a realistic plan for today. Ask me what I need to get done.">Plan my day</button>
+              <button type="button" data-prompt="Help me translate a message. Ask me which language I want to translate from and into.">Translate</button>
+              <button type="button" data-prompt="Hi Zahra. I'd like to have a friendly conversation.">Talk to Zahra</button>
+            </div>
             <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
               <div class="message"><span class="message-label">Zahra</span>Hi, I’m Zahra. What would you like help with today?</div>
             </div>
@@ -595,6 +608,14 @@
           });
         });
       }
+      document.querySelectorAll(".quick-prompts [data-prompt]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const chatInput = document.querySelector("#chat-input");
+          chatInput.value = button.dataset.prompt || "";
+          chatInput.focus();
+          chatInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
       const input = document.querySelector("#chat-input");
       const messages = document.querySelector("#messages");
       document.querySelector("#year").textContent = new Date().getFullYear();

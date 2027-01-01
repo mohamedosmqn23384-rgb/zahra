@@ -229,10 +229,19 @@
     const base = lang.split("-")[0].toLowerCase();
     const matching = voices.filter(voice => voice.lang.toLowerCase().startsWith(base));
     if (base === "en") {
+      const british = voices.filter(voice => /^en-GB(-|$)/i.test(voice.lang || ""));
       const african = voices.filter(voice => /^en-(ke|za|ng|gh|zw|ug|tz)(-|$)/i.test(voice.lang || ""));
-      const gentle = /female|woman|samantha|victoria|zira|susan|karen|moira|tessa|serena|kate|libby/i;
-      const preferred = african.find(voice => gentle.test(voice.name))
-        || african.find(voice => /natural|neural|enhanced/i.test(voice.name))
+      const natural = /natural|neural|enhanced/i;
+      const gentle = /female|woman|samantha|victoria|zira|susan|karen|moira|tessa|serena|kate|libby|hannah/i;
+      // Prefer a natural-sounding British voice, then a natural African-English
+      // voice if the device has one. Fall back gracefully to installed voices.
+      const preferred = british.find(voice => natural.test(voice.name) && gentle.test(voice.name))
+        || british.find(voice => natural.test(voice.name))
+        || african.find(voice => natural.test(voice.name) && gentle.test(voice.name))
+        || african.find(voice => natural.test(voice.name))
+        || british.find(voice => gentle.test(voice.name))
+        || african.find(voice => gentle.test(voice.name))
+        || british[0]
         || african[0];
       if (preferred) return preferred;
     }
@@ -348,8 +357,8 @@
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = detectReplyLanguage(cleanText) || lang || language.value;
-    utterance.rate = 0.90;
-    utterance.pitch = 1.05;
+    utterance.rate = 0.94;
+    utterance.pitch = 1.0;
     const voice = chooseVoice(utterance.lang);
     if (voice) utterance.voice = voice;
     utterance.onstart = () => setSpeaking(true);

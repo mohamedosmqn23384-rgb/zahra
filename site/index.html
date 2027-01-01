@@ -512,7 +512,41 @@
       }
     </style>
 
-  </head>
+  
+    <style>
+      /* Large, dedicated sign-language room */
+      .sign-companion-panel[hidden]{display:none!important}
+      .sign-companion-panel:not([hidden]){position:fixed;z-index:9999;inset:0;margin:0!important;padding:clamp(14px,3vw,30px);width:100vw;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;border:0;border-radius:0;background:#211f1e;color:#fffaf3}
+      .sign-room-top{display:flex;align-items:center;justify-content:space-between;max-width:1100px;width:100%;margin:0 auto}
+      .sign-room-top strong{display:block;font:italic 30px Georgia,serif;color:#f4c8ad}.sign-room-top span{font-size:12px;color:#cfc7be}
+      .sign-room-top button{width:42px;height:42px;border:1px solid #ffffff35;border-radius:50%;color:white;background:#ffffff12;font-size:19px}
+      .sign-room-stage{width:100%;max-width:1100px;margin:0 auto;flex:1;min-height:250px;display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,1.3fr);gap:14px}
+      .sign-room-avatar,.sign-camera-placeholder{min-height:260px;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(145deg,#49342e,#2d2927);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+      .sign-room-avatar .sign-avatar-wrap{width:170px;height:205px;flex-basis:auto;border-radius:22px;background:linear-gradient(145deg,#f6d5c2,#b66d54)}
+      .sign-room-avatar .sign-avatar{transform:scale(1.9);transform-origin:center}
+      .sign-room-avatar>strong{font:italic 23px Georgia,serif;color:#fff4e9}.sign-room-avatar>small{font-size:11px;color:#e6c9b9}
+      .sign-camera-frame{width:100%;max-width:none;height:100%;min-height:260px;margin:0;border:1px solid #ffffff24;border-radius:20px;aspect-ratio:auto}
+      .sign-camera-frame video{object-fit:cover}
+      .sign-camera-placeholder{color:#d4c9c0;font-size:13px;background:#302d2b}
+      .sign-room-controls{width:100%;max-width:1100px;margin:0 auto}
+      .sign-room-controls>label{display:block;margin-bottom:6px;color:#f4c8ad;font-size:11px}
+      .sign-room-controls select,.sign-room-write input{min-height:42px;padding:9px 12px;border:1px solid #ffffff35;border-radius:10px;color:#fff;background:#373330}
+      .sign-room-controls select{width:100%;max-width:420px}
+      .sign-room-controls select option{color:#222;background:#fff}
+      .sign-room-controls .sign-camera-actions{margin-top:10px}
+      .sign-room-controls .sign-camera-actions button{min-height:42px;color:#f7e8df;background:#3b3531;border-color:#78665b}
+      .sign-room-controls .sign-camera-actions .sign-camera-start{color:#fff;background:#b85e43;border-color:#b85e43}
+      .sign-room-controls .sign-camera-actions button:disabled{opacity:.45}
+      .sign-room-write{display:flex;gap:8px;margin-top:10px;max-width:700px}
+      .sign-room-write input{flex:1;min-width:0}.sign-room-write button{width:44px;border:0;border-radius:10px;background:#f4c8ad;color:#282724;font-size:20px}
+      .sign-room-controls .sign-companion-note{display:block;margin-top:9px;color:#f2d8c9;font-size:11px;line-height:1.5}
+      .sign-room-controls .sign-camera-hint{color:#c4b9b0;font-size:10px}
+      .sign-room-controls .sign-type-instead{width:auto;max-width:100%;padding:8px 12px}
+      @media(max-width:620px){.sign-companion-panel:not([hidden]){gap:10px;padding:13px}.sign-room-stage{grid-template-columns:1fr 1fr;min-height:230px;gap:8px}.sign-room-avatar,.sign-camera-placeholder,.sign-camera-frame{min-height:230px}.sign-room-avatar .sign-avatar-wrap{width:105px;height:145px}.sign-room-avatar .sign-avatar{transform:scale(1.35)}.sign-room-avatar>strong{font-size:19px}.sign-room-avatar>small{font-size:9px}.sign-room-controls .sign-camera-actions{gap:6px}.sign-room-controls .sign-camera-actions button{padding:7px 9px;font-size:10px}}
+      @media(max-width:370px){.sign-room-stage{grid-template-columns:1fr}.sign-room-avatar{min-height:150px}.sign-room-avatar .sign-avatar-wrap{height:90px}.sign-room-avatar .sign-avatar{transform:scale(.95)}}
+    </style>
+
+</head>
   <body>
     <header class="shell topbar">
       <a class="brand" href="#" aria-label="Zahra home"><span class="brand-mark" aria-hidden="true">z</span>Zahra</a>
@@ -578,38 +612,37 @@
                 <span aria-hidden="true">🤟</span> Sign with Zahra <span class="sign-toggle-chevron" aria-hidden="true">⌄</span>
               </button>
             </div>
-            <section class="sign-companion-panel" id="sign-companion-panel" hidden aria-label="Sign-language companion">
-              <div class="sign-avatar-wrap" aria-hidden="true">
-                <div class="sign-avatar">
-                  <div class="sign-avatar-hair"></div><div class="sign-avatar-face"><span></span><span></span><i></i></div>
-                  <div class="sign-avatar-neck"></div><div class="sign-avatar-body"></div>
-                  <div class="sign-avatar-arm sign-avatar-arm-left"></div><div class="sign-avatar-arm sign-avatar-arm-right"></div>
-                </div>
+            <section class="sign-companion-panel" id="sign-companion-panel" hidden aria-label="Zahra sign-language room">
+              <div class="sign-room-top">
+                <div><strong>Meet Zahra</strong><span> Your sign-language space</span></div>
+                <button id="sign-room-close" type="button" aria-label="Close sign-language room">✕</button>
               </div>
-              <div class="sign-companion-copy">
-                <strong>Your signing companion</strong>
-                <p>Choose a sign language and meet your signing companion.</p>
-                <label class="sr-only" for="sign-language-choice">Choose a sign language</label>
-                <select id="sign-language-choice">
-                  <option value="">Choose a sign language</option>
-                  <option value="British Sign Language (BSL)">British Sign Language (BSL)</option>
-                  <option value="American Sign Language (ASL)">American Sign Language (ASL)</option>
-                  <option value="Kenyan Sign Language (KSL)">Kenyan Sign Language (KSL)</option>
-                  <option value="Somali Sign Language">Somali Sign Language</option>
-                  <option value="International Sign">International Sign</option>
-                  <option value="Another sign language">Another sign language / not listed</option>
-                </select>
-                <div class="sign-camera-actions">
-                  <button class="sign-camera-start" id="sign-camera-start" type="button">Enable camera</button>
-                  <button class="sign-camera-stop" id="sign-camera-stop" type="button" disabled>Turn camera off</button>
+              <div class="sign-room-stage">
+                <div class="sign-room-avatar" aria-label="Zahra's companion illustration">
+                  <div class="sign-avatar-wrap" aria-hidden="true"><div class="sign-avatar"><div class="sign-avatar-hair"></div><div class="sign-avatar-face"><span></span><span></span><i></i></div><div class="sign-avatar-neck"></div><div class="sign-avatar-body"></div><div class="sign-avatar-arm sign-avatar-arm-left"></div><div class="sign-avatar-arm sign-avatar-arm-right"></div></div></div>
+                  <strong>Zahra</strong><small>Your AI companion</small>
                 </div>
                 <div class="sign-camera-frame" id="sign-camera-frame" hidden>
-                  <video id="sign-camera-video" autoplay muted playsinline aria-label="Your camera preview for signing"></video>
-                  <span class="sign-camera-live" id="sign-camera-live">Camera preview</span>
+                  <video id="sign-camera-video" autoplay muted playsinline aria-label="Your live camera view"></video>
+                  <span class="sign-camera-live" id="sign-camera-live">Camera on</span>
                 </div>
-                <span class="sign-companion-note" id="sign-companion-note" role="status">Choose a sign language, then enable your camera if you wish. Camera preview stays on this device; sign recognition is not connected yet.</span>
-                <button class="sign-type-instead" id="sign-type-instead" type="button">Prefer to type? Write your question instead</button>
-                <p class="sign-camera-hint">You can write, speak, or use sign language when recognition is available. Camera preview does not interpret signs yet.</p>
+                <div class="sign-camera-placeholder" id="sign-camera-placeholder">Your camera will appear here</div>
+              </div>
+              <div class="sign-room-controls">
+                <label for="sign-language-choice">Your sign language</label>
+                <select id="sign-language-choice">
+                  <option value="">Choose a sign language</option><option value="British Sign Language (BSL)">British Sign Language (BSL)</option><option value="American Sign Language (ASL)">American Sign Language (ASL)</option><option value="Kenyan Sign Language (KSL)">Kenyan Sign Language (KSL)</option><option value="Somali Sign Language">Somali Sign Language</option><option value="International Sign">International Sign</option><option value="Another sign language">Another sign language / not listed</option>
+                </select>
+                <div class="sign-camera-actions">
+                  <button class="sign-camera-start" id="sign-camera-start" type="button">Turn camera on</button>
+                  <button id="sign-camera-flip" type="button" disabled>Switch camera</button>
+                  <button class="sign-camera-stop" id="sign-camera-stop" type="button" disabled>Camera off</button>
+                  <button id="sign-room-talk" type="button">🎙 Talk to Zahra</button>
+                </div>
+                <form class="sign-room-write" id="sign-room-write"><input id="sign-room-input" maxlength="1000" placeholder="Ask Zahra anything…" aria-label="Write a question to Zahra"><button type="submit" aria-label="Send question">↑</button></form>
+                <span class="sign-companion-note" id="sign-companion-note" role="status">Choose your sign language and turn on your camera. You can also speak or type to Zahra.</span>
+                <p class="sign-camera-hint">Camera preview stays on your device. Live sign recognition and animated sign-language replies are still being developed.</p>
+                <button class="sign-type-instead" id="sign-type-instead" type="button">Return to the main chat</button>
               </div>
             </section>
             <div class="location-tools">              <button id="add-location" type="button">⌖ Add my location</button>
@@ -1171,11 +1204,15 @@
       const signCompanionPanel = document.querySelector("#sign-companion-panel");
       const signLanguageChoice = document.querySelector("#sign-language-choice");
       const signCompanionNote = document.querySelector("#sign-companion-note");
-      signCompanionToggle?.addEventListener("click", () => {
-        const isOpen = signCompanionToggle.getAttribute("aria-expanded") === "true";
-        signCompanionToggle.setAttribute("aria-expanded", String(!isOpen));
-        signCompanionPanel.hidden = isOpen;
-      });
+      const signRoomClose = document.querySelector("#sign-room-close");
+      function openSignRoom(){signCompanionToggle?.setAttribute("aria-expanded","true");signCompanionPanel.hidden=false;document.body.style.overflow="hidden";}
+      function closeSignRoom(){stopSignCamera();signCompanionToggle?.setAttribute("aria-expanded","false");signCompanionPanel.hidden=true;document.body.style.overflow="";}
+      signCompanionToggle?.addEventListener("click",openSignRoom);
+      signRoomClose?.addEventListener("click",closeSignRoom);
+      document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&!signCompanionPanel.hidden)closeSignRoom();});
+      document.querySelector("#sign-room-talk")?.addEventListener("click",()=>{voiceInput.click();signCompanionNote.textContent="Voice conversation started. Zahra will listen and reply using her normal AI chat. Sign-language translation is not connected yet.";});
+      document.querySelector("#sign-room-write")?.addEventListener("submit",(event)=>{event.preventDefault();const roomInput=document.querySelector("#sign-room-input");if(roomInput.value.trim()){input.value=roomInput.value.trim();roomInput.value="";form.requestSubmit();}});
+
       signLanguageChoice?.addEventListener("change", () => {
         const chosen = signLanguageChoice.value;
         signCompanionNote.textContent = chosen
@@ -1188,6 +1225,9 @@
       const signCameraVideo = document.querySelector("#sign-camera-video");
       const signCameraLive = document.querySelector("#sign-camera-live");
       let signCameraStream = null;
+      let signCameraFacing = "user";
+      const signCameraFlip = document.querySelector("#sign-camera-flip");
+      const signCameraPlaceholder = document.querySelector("#sign-camera-placeholder");
       function stopSignCamera() {
         if (signCameraStream) {
           signCameraStream.getTracks().forEach((track) => track.stop());
@@ -1195,6 +1235,7 @@
         }
         if (signCameraVideo) signCameraVideo.srcObject = null;
         if (signCameraFrame) signCameraFrame.hidden = true;
+        if (signCameraPlaceholder) signCameraPlaceholder.hidden = false;
         if (signCameraStart) signCameraStart.disabled = false;
         if (signCameraStop) signCameraStop.disabled = true;
         if (signCameraLive) signCameraLive.textContent = "Camera preview";
@@ -1211,12 +1252,14 @@
         }
         signCameraStart.disabled = true;        signCompanionNote.textContent = "Your browser will ask permission to use the camera. Nothing is uploaded or recorded by this preview.";
         try {
-          signCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          signCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: signCameraFacing }, audio: false });
           signCameraVideo.srcObject = signCameraStream;
           signCameraFrame.hidden = false;
+          signCameraPlaceholder.hidden = true;
           signCameraStop.disabled = false;
+          if(signCameraFlip)signCameraFlip.disabled=false;
           signCameraLive.textContent = "Camera on · preview only";
-          signCompanionNote.textContent = "Camera is on for local preview only. Zahra cannot understand the signs yet; please type your question in the chat.";
+          signCompanionNote.textContent = "Your camera is on. You can speak or type and Zahra will answer through her normal AI chat. Sign recognition and signing replies are still being developed.";
         } catch (error) {
           stopSignCamera();
           signCompanionNote.textContent = error.name === "NotAllowedError"
@@ -1226,14 +1269,14 @@
           if (!signCameraStream) signCameraStart.disabled = false;
         }
       });
+      signCameraFlip?.addEventListener("click",async()=>{if(!signCameraStream)return;signCameraFacing=signCameraFacing==="user"?"environment":"user";stopSignCamera();signCameraStart.click();});
       signCameraStop?.addEventListener("click", () => {
         stopSignCamera();
         signCompanionNote.textContent = "Camera is off. You can turn it on again whenever you wish.";
       });
       document.querySelector("#sign-type-instead")?.addEventListener("click", () => {
         stopSignCamera();
-        signCompanionPanel.hidden = true;
-        signCompanionToggle.setAttribute("aria-expanded", "false");
+        closeSignRoom();
         input.focus();
         input.scrollIntoView({ behavior: "smooth", block: "center" });
       });

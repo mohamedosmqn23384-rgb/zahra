@@ -49,11 +49,15 @@
   auto.checked = true;
   autoLabel.append(auto, document.createTextNode("Speak replies"));
   tools.append(autoLabel);
+  document.querySelector("#stop-talking")?.addEventListener("click", () => {
+    auto.checked = false;
+    endVoiceSession(false);
+  });
 
   const stop = document.createElement("button");
   stop.type = "button";
-  stop.textContent = "Stop voice";
-  stop.addEventListener("click", () => endVoiceSession());
+  stop.textContent = "Stop talking";
+  stop.addEventListener("click", () => { auto.checked = false; endVoiceSession(); });
   tools.append(stop);
 
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;

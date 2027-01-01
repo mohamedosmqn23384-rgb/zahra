@@ -806,11 +806,21 @@
         chatStatus.textContent = "Zahra has stopped speaking.";
       });
       clearChat.addEventListener("click", () => {
+        voiceActive = false;
+        voiceBusy = false;
+        clearTimeout(restartVoiceTimer);
+        try { recognition?.abort(); } catch {}
+        recognition = null;
+        recognitionRunning = false;
+        stopNaturalSpeech();
+        window.speechSynthesis?.cancel();
         conversation = [];
         lastReply = "";
         try { localStorage.removeItem(memoryKey); } catch { /* storage may be unavailable */ }
         messages.replaceChildren(makeMessage("Hi, I’m Zahra. What would you like help with today?", "Zahra"));
-        window.speechSynthesis?.cancel();
+        setPresence("idle");
+        updateVoiceButton();
+        chatStatus.textContent = "Ready for a new conversation.";
       });
       function cleanForSpeech(value) {
         return String(value || "")

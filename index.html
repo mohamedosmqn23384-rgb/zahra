@@ -190,6 +190,16 @@
       @keyframes zahra-think { to { transform: rotate(360deg); } }
       @keyframes zahra-speak { from { transform: scale(.96); } to { transform: scale(1.08); } }
       @keyframes zahra-ring { from { transform: scale(.85); opacity: .8; } to { transform: scale(1.3); opacity: 0; } }
+      .chat .chat-form {
+        order: 1; margin-top: 13px; padding-top: 0; padding-bottom: 13px;
+        border-top: 0; border-bottom: 1px solid #ffffff19;
+      }
+      .chat .chat-form input { min-height: 46px; font-size: 13px; }
+      .chat .messages { order: 2; min-height: 95px; max-height: min(27vh, 220px); padding: 14px 0; }
+      .chat .voice-tools { order: 3; }
+      .chat .memory-panel { order: 4; }
+      .chat .memory-note, .chat .chat-hint { order: 5; }
+      .chat { display: flex; flex-direction: column; }
       .chat .messages { min-height: 160px; max-height: min(34vh, 280px); }
       .chat .chat-top { gap: 8px; }
       .chat .chat-brand { font-size: 13px; }
@@ -318,14 +328,14 @@
               <div class="presence-orb" aria-hidden="true">Z</div>
               <span class="presence-caption" id="presence-caption">Here with you</span>
             </div>
+            <form class="chat-form" id="chat-form">
+              <label class="sr-only" for="chat-input">Your message</label>
+              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra anything…" required>
+              <button class="send" type="submit" aria-label="Send message">↑</button>
+            </form>
             <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
               <div class="message"><span class="message-label">Zahra</span>Hi, I’m Zahra. What would you like help with today?</div>
             </div>
-            <form class="chat-form" id="chat-form">
-              <label class="sr-only" for="chat-input">Your message</label>
-              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Ask Zahra for advice or information…" required>
-              <button class="send" type="submit" aria-label="Send message">↑</button>
-            </form>
             <div class="voice-tools"><button id="voice-input" type="button">Use voice</button><button id="voice-output" type="button">Read last reply aloud</button><button id="clear-chat" type="button">Clear this device’s chat</button></div>
             <details class="memory-panel">
               <summary>Notes Zahra can remember on this device</summary>

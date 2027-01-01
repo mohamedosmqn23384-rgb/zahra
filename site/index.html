@@ -1658,7 +1658,7 @@
         try {
           const status = await fetch("https://zahra-ai-live.onrender.com/api/billing-status", { cache: "no-store" });
           const billing = await status.json();
-          extraCheckoutButton.hidden = !(status.ok && billing.test_checkout_enabled);
+          extraCheckoutButton.hidden = !(status.ok && billing.checkout_enabled);
         } catch { extraCheckoutButton.hidden = true; }
       }
       extraCheckoutButton?.addEventListener("click", async () => {

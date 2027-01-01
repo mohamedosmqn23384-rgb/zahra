@@ -47,17 +47,38 @@ jobs:
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
       - name: Build unsigned Android App Bundle for release preparation
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' || secrets.ANDROID_STORE_PASSWORD == '' }}
         working-directory: android-app
         run: gradle bundleRelease --no-daemon
+      - name: Build signed Android App Bundle
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_STORE_PASSWORD != '' }}
+        working-directory: android-app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/zahra-upload-key.jks"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/zahra-upload-key.jks"
+          gradle bundleRelease --no-daemon
       - name: Upload Android debug APK for testing
         uses: actions/upload-artifact@v4
         with:
           name: zahra-android-debug-apk
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload unsigned Android App Bundle
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' || secrets.ANDROID_STORE_PASSWORD == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: zahra-android-unsigned-aab
+          path: android-app/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+      - name: Upload signed Android App Bundle
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_STORE_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: zahra-android-signed-aab
           path: android-app/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
 

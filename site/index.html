@@ -419,6 +419,14 @@
         .chat .chat-top { gap:8px; flex-wrap:wrap; }
         .chat-actions { flex-wrap:wrap; }
       }
+      .share-wrap { position:relative; display:inline-flex; align-items:center; }
+      .share-main { border:1px solid #e9b99f; border-radius:999px; padding:10px 15px; color:#843d29; background:#fff8f2; font:600 12px inherit; cursor:pointer; white-space:nowrap; }
+      .share-menu { position:absolute; z-index:30; top:calc(100% + 10px); right:0; width:210px; padding:9px; border:1px solid #ead9cc; border-radius:15px; background:#fffdf9; box-shadow:0 12px 35px #3c241b20; display:none; }
+      .share-menu.open { display:grid; gap:5px; }
+      .share-menu a,.share-menu button { display:block; width:100%; border:0; border-radius:9px; padding:10px 11px; color:#493b33; background:transparent; text-align:left; text-decoration:none; font:500 13px inherit; cursor:pointer; }
+      .share-menu a:hover,.share-menu button:hover { background:#fff0e6; }
+      .share-status { margin:4px 8px 2px; color:#8b6656; font-size:11px; }
+      @media(max-width:760px) { .share-main { padding:9px 11px; font-size:11px; } .share-menu { right:0; } }
     </style>
 
       <style>
@@ -434,6 +442,17 @@
       <nav class="nav" aria-label="Main navigation">
         <a href="#about">The idea</a>
         <a href="#experience">Try Zahra</a>
+        <div class="share-wrap">
+          <button class="share-main" id="share-zahra" type="button" aria-expanded="false" aria-controls="share-menu">↗ Share Zahra</button>
+          <div class="share-menu" id="share-menu" aria-label="Share Zahra">
+            <button type="button" id="share-more">More apps…</button>
+            <a href="https://wa.me/?text=Meet%20Zahra%20AI%3A%20https%3A%2F%2Fzahra-ai-home.onrender.com" target="_blank" rel="noopener">WhatsApp</a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fzahra-ai-home.onrender.com" target="_blank" rel="noopener">Facebook</a>
+            <a href="mailto:?subject=Meet%20Zahra%20AI&body=Come%20and%20try%20Zahra%3A%20https%3A%2F%2Fzahra-ai-home.onrender.com">Email a friend</a>
+            <button type="button" id="share-copy">Copy website link</button>
+            <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
         <a class="nav-cta" href="#experience">Say hello <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
@@ -567,6 +586,37 @@
           if (link.classList.contains("sun-link")) return;
           window.setTimeout(() => document.querySelector("#chat-input")?.focus(), 250);
         });
+      });
+      const shareButton = document.querySelector("#share-zahra");
+      const shareMenu = document.querySelector("#share-menu");
+      const shareStatus = document.querySelector("#share-status");
+      const zahraShareUrl = "https://zahra-ai-home.onrender.com";
+      const zahraShareText = "Come and meet Zahra AI — a friendly place to chat, ask questions and get help: " + zahraShareUrl;
+      shareButton?.addEventListener("click", () => {
+        const open = shareMenu.classList.toggle("open");
+        shareButton.setAttribute("aria-expanded", String(open));
+      });
+      document.querySelector("#share-more")?.addEventListener("click", async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title: "Meet Zahra AI", text: zahraShareText, url: zahraShareUrl }); }
+          catch (error) { if (error.name !== "AbortError") shareStatus.textContent = "Please choose an app from your phone's share menu."; }
+        } else {
+          shareStatus.textContent = "Use WhatsApp, Facebook, Email or Copy link above.";
+        }
+      });
+      document.querySelector("#share-copy")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(zahraShareUrl);
+          shareStatus.textContent = "Website link copied. Paste it into any message.";
+        } catch {
+          shareStatus.textContent = "Copy this link: " + zahraShareUrl;
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".share-wrap")) {
+          shareMenu?.classList.remove("open");
+          shareButton?.setAttribute("aria-expanded", "false");
+        }
       });
       let zahraInstallPrompt = null;
       const installHelp = document.querySelector("#install-help");

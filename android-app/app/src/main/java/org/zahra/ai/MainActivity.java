@@ -3,6 +3,8 @@ package org.zahra.ai;
 import android.Manifest;
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -52,7 +54,7 @@ public class MainActivity extends Activity implements RecognitionListener {
     private ScrollView scroll;
     private TextView status;
     private EditText entry;
-    private Button voiceButton, modelButton, sendButton;
+    private Button voiceButton, modelButton, sendButton, readingButton;
     private Model model;
     private Recognizer recognizer;
     private SpeechService speech;
@@ -101,6 +103,11 @@ public class MainActivity extends Activity implements RecognitionListener {
         modelButton.setText("Download voice pack · about 40 MB");
         root.addView(modelButton);
         modelButton.setOnClickListener(v -> downloadModel());
+
+        readingButton = new Button(this);
+        readingButton.setText("Open Reading Room");
+        root.addView(readingButton);
+        readingButton.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://zahra-ai-home.onrender.com/reading.html"))));
 
         scroll = new ScrollView(this);
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(-1, 0, 1);

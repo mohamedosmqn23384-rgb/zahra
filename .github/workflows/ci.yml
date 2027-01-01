@@ -27,6 +27,8 @@ jobs:
 
   android-build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_SIGNING_CONFIGURED: ${{ env.ANDROID_SIGNING_CONFIGURED == 'true' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -47,11 +49,11 @@ jobs:
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
       - name: Build unsigned Android App Bundle for release preparation
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' || secrets.ANDROID_STORE_PASSWORD == '' }}
+        if: ${{ env.ANDROID_SIGNING_CONFIGURED != 'true' }}
         working-directory: android-app
         run: gradle bundleRelease --no-daemon
       - name: Build signed Android App Bundle
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_STORE_PASSWORD != '' }}
+        if: ${{ env.ANDROID_SIGNING_CONFIGURED == 'true' }}
         working-directory: android-app
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -68,14 +70,14 @@ jobs:
           name: zahra-android-debug-apk
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload unsigned Android App Bundle
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' || secrets.ANDROID_STORE_PASSWORD == '' }}
+        if: ${{ env.ANDROID_SIGNING_CONFIGURED != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: zahra-android-unsigned-aab
           path: android-app/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
       - name: Upload signed Android App Bundle
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_STORE_PASSWORD != '' }}
+        if: ${{ env.ANDROID_SIGNING_CONFIGURED == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: zahra-android-signed-aab

@@ -17,6 +17,7 @@ const model = groqApiKey
   : (/api\.groq\.com/i.test(configuredOpenAiBase) ? "gpt-4o-mini" : (process.env.OPENAI_MODEL || "gpt-4o-mini"));
 
 const tavilyApiKey = process.env.TAVILY_API_KEY;
+const stripeTestModeReady = (process.env.STRIPE_SECRET_KEY || "").startsWith("sk_test_");
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
 
 function needsWebSearch(message) {
@@ -163,7 +164,8 @@ app.get("/api/health", async (_request, response) => {
       app: "online",
       ai: "configured",
       provider: "cloud_configured",
-      web_search: groqBrowserSearchEnabled || tavilyApiKey ? "configured" : "not_configured"
+      web_search: groqBrowserSearchEnabled || tavilyApiKey ? "configured" : "not_configured",
+      payments: stripeTestModeReady ? "test_ready" : "needs_test_key"
     });
   }
   const localReady = await ollamaStatus();
@@ -171,7 +173,8 @@ app.get("/api/health", async (_request, response) => {
     app: "online",
     ai: localReady ? "ready" : "not_configured",
     provider: localReady ? "local" : "not_configured",
-    web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured"
+    web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured",
+    payments: stripeTestModeReady ? "test_ready" : "needs_test_key"
   });
 });
 

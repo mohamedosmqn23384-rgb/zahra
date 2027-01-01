@@ -500,7 +500,7 @@
             <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
               <div class="message"><span class="message-label">Zahra</span>Hi, I’m Zahra. What would you like help with today?</div>
             </div>
-            <div class="voice-tools"><button id="voice-output" type="button">Read last reply aloud</button><button id="clear-chat" type="button">Clear this device’s chat</button></div>
+            <div class="voice-tools"><button id="voice-output" type="button">Read last reply aloud</button><button id="stop-talking" type="button" aria-label="Stop Zahra speaking immediately">■ Stop talking</button><button id="clear-chat" type="button">New conversation</button></div>
             <details class="memory-panel">
               <summary>Notes Zahra can remember on this device</summary>
               <label class="sr-only" for="saved-memory">Your notes for Zahra</label>
@@ -790,6 +790,20 @@
             chatStatus.textContent = "Zahra is using your phone's gentle voice";
           } catch { chatStatus.textContent = error.message; }
         }
+      });
+      const stopTalkingButton = document.querySelector("#stop-talking");
+      stopTalkingButton?.addEventListener("click", () => {
+        voiceActive = false;
+        voiceBusy = false;
+        clearTimeout(restartVoiceTimer);
+        try { recognition?.abort(); } catch {}
+        recognition = null;
+        recognitionRunning = false;
+        stopNaturalSpeech();
+        window.speechSynthesis?.cancel();
+        setPresence("idle");
+        updateVoiceButton();
+        chatStatus.textContent = "Zahra has stopped speaking.";
       });
       clearChat.addEventListener("click", () => {
         conversation = [];

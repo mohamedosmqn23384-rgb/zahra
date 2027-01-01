@@ -166,15 +166,14 @@
       .footer .brand-mark { width: 25px; height: 25px; font-size: 15px; }
       .footer p { margin: 0; color: var(--muted); font-size: 10px; }
 
-      /* Always-available Zahra chat dock */
-      .demo-layout { grid-template-columns: 1fr; }
-      .demo-layout > div:first-child { max-width: 620px; }
+      /* Keep the conversation inside the page so it never covers other sections */
+      .demo-layout { grid-template-columns: .8fr 1.2fr; }
+      .demo-layout > div:first-child { max-width: 390px; }
       .chat {
-        position: fixed; z-index: 50; right: 22px; bottom: 18px;
-        width: min(455px, calc(100vw - 32px));
-        max-height: min(650px, calc(100dvh - 36px));
-        overflow-y: auto; padding: 20px 18px 18px 94px;
-        border-color: #ffffff35; box-shadow: 0 22px 75px #00000042;
+        position: relative; z-index: 1; width: 100%; max-height: none;
+        overflow: visible; padding: 22px 22px 22px 94px;
+        border-color: #ffffff22; box-shadow: 0 18px 60px #00000024;
+        display: flex; flex-direction: column;
       }
       .chat-presence {
         position: absolute; top: 72px; left: 17px; width: 62px;
@@ -209,28 +208,22 @@
         border-top: 0; border-bottom: 1px solid #ffffff19;
       }
       .chat .chat-form input { min-height: 46px; font-size: 13px; }
-      .chat .messages { order: 2; min-height: 95px; max-height: min(27vh, 220px); padding: 14px 0; }
-      .chat .voice-tools { order: 3; }
-      .chat .memory-panel { order: 4; }
-      .chat .memory-note, .chat .chat-hint { order: 5; }
-      .chat { display: flex; flex-direction: column; }
-      .chat .messages { min-height: 160px; max-height: min(34vh, 280px); }
-      .chat .chat-top { gap: 8px; }
-      .chat .chat-brand { font-size: 13px; }
-      .chat .voice-tools { gap: 6px; }
+      .chat .messages { order: 2; min-height: 160px; max-height: 280px; padding: 14px 0; }
+      .chat .voice-tools { order: 3; gap: 6px; }
       .chat .voice-tools button { padding: 7px 9px; }
-      .chat .memory-note, .chat .chat-hint { line-height: 1.5; }
+      .chat .memory-panel { order: 4; }
+      .chat .memory-note, .chat .chat-hint { order: 5; line-height: 1.5; }
       @media (max-width: 760px) {
         .demo-layout { display: block; }
         .demo-layout > div:first-child { max-width: none; margin-bottom: 25px; }
-        .chat {
-          right: 10px; bottom: 10px; width: calc(100vw - 20px);
-          max-height: min(590px, calc(100dvh - 20px));
-          padding: 14px 12px 13px 82px; border-radius: 16px;
+        .chat { width: 100%; max-height: none; padding: 16px; }
+        .chat-presence {
+          position: static; width: auto; margin: 0 0 12px;
+          flex-direction: row; justify-content: flex-start;
         }
-        .chat-presence { top: 64px; left: 12px; width: 56px; }
-        .presence-orb { width: 51px; height: 51px; font-size: 34px; }
-        .chat .messages { max-height: min(29vh, 220px); min-height: 125px; }
+        .presence-orb { width: 48px; height: 48px; font-size: 32px; }
+        .presence-caption { text-align: left; }
+        .chat .messages { max-height: 260px; min-height: 125px; }
         .chat .chat-top { padding-bottom: 12px; }
         .chat .message { max-width: 100%; }
         .chat .voice-tools button { font-size: 10px; }

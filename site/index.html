@@ -634,46 +634,48 @@
       function startListeningAgain() {
         if (!voiceActive || voiceBusy || !Recognition || recognitionRunning) return;
         clearTimeout(restartVoiceTimer);
-        restartVoiceTimer = setTimeout(() => {
-          if (!voiceActive || voiceBusy || recognitionRunning) return;
-          try {
-            recognition = new Recognition();
-            recognition.lang = "en-GB";
-            recognition.continuous = true;
-            recognition.interimResults = false;
-            recognition.maxAlternatives = 1;
-            recognition.onstart = () => {
-              recognitionRunning = true;
-              voiceInput.textContent = "Listening… (tap to stop)";
-              setPresence("listening");
-              chatStatus.textContent = "listening";
-            };
-            recognition.onresult = (event) => {
-              const result = event.results[event.results.length - 1];
-              if (!result.isFinal || !result[0].transcript.trim()) return;
-              input.value = result[0].transcript.trim();
-              voiceBusy = true;
-              try { recognition.stop(); } catch {}
-              if (input.value) form.requestSubmit();
-            };
-            recognition.onerror = (event) => {
-              if (event.error !== "no-speech" && event.error !== "aborted") {
-                chatStatus.textContent = "voice input unavailable";
-              }
-            };
-            recognition.onend = () => {
-              recognitionRunning = false;
-              if (voiceActive && !voiceBusy) startListeningAgain();
-            };
-            recognition.start();
-          } catch {
+        try {
+          recognition = new Recognition();
+          recognition.lang = "en-GB";
+          recognition.continuous = true;
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+          recognition.onstart = () => {
+            recognitionRunning = true;
+            voiceInput.textContent = "Listening… (tap to stop)";
+            setPresence("listening");
+            chatStatus.textContent = "listening";
+          };
+          recognition.onresult = (event) => {
+            const result = event.results[event.results.length - 1];
+            if (!result.isFinal || !result[0].transcript.trim()) return;
+            input.value = result[0].transcript.trim();
+            voiceBusy = true;
+            try { recognition.stop(); } catch {}
+            if (input.value) form.requestSubmit();
+          };
+          recognition.onerror = (event) => {
+            if (event.error !== "no-speech" && event.error !== "aborted") {
+              chatStatus.textContent = event.error === "not-allowed"
+                ? "Please allow microphone access in your browser"
+                : "Microphone error: " + event.error;
+              voiceActive = false;
+              updateVoiceButton();
+              setPresence("idle");
+            }
+          };
+          recognition.onend = () => {
             recognitionRunning = false;
-            chatStatus.textContent = "Tap Start conversation to try voice again";
-            voiceActive = false;
-            updateVoiceButton();
-            setPresence("idle");
-          }
-        }, 450);
+            if (voiceActive && !voiceBusy) startListeningAgain();
+          };
+          recognition.start();
+        } catch (error) {
+          recognitionRunning = false;
+          chatStatus.textContent = "Could not start microphone. Check browser permission and try again.";
+          voiceActive = false;
+          updateVoiceButton();
+          setPresence("idle");
+        }
       }
       function stopVoiceConversation() {
         voiceActive = false;

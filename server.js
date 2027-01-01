@@ -200,6 +200,32 @@ app.get("/api/plans", (_request, response) => {
   });
 });
 
+app.get("/api/status", async (_request, response) => {
+  response.set("Cache-Control", "no-store");
+  if (apiKey) {
+    try {
+      const providerCheck = await fetch(`${apiBase}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(5000)
+      });
+      if (providerCheck.ok) {
+        return response.json({ app: "online", ai: "ready", provider: "cloud_ready" });
+      }
+      console.warn("AI provider readiness check returned:", providerCheck.status);
+      return response.json({ app: "online", ai: "unavailable", provider: "cloud_unavailable" });
+    } catch (error) {
+      console.warn("AI provider readiness check failed:", error.message);
+      return response.json({ app: "online", ai: "unavailable", provider: "cloud_unavailable" });
+    }
+  }
+  const localReady = await ollamaStatus();
+  return response.json({
+    app: "online",
+    ai: localReady ? "ready" : "not_configured",
+    provider: localReady ? "local" : "not_configured"
+  });
+});
+
 app.get("/api/health", async (_request, response) => {
   response.set("Cache-Control", "no-store");
   // Health checks must be fast: do not make visitors wait for a separate AI-provider

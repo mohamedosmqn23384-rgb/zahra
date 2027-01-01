@@ -36,6 +36,8 @@ test("installable website manifest and service-worker shell assets exist", () =>
   assert.match(home, /rel=["']manifest["']/);
   assert.match(home, /serviceWorker\.register\(["']\/sw\.js["']\)/);
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
+  assert.ok(manifest.shortcuts?.some(item => item.url === "/reading.html"), "manifest should offer a Reading Room shortcut");
+  assert.ok(worker.includes("./reading.html"), "offline shell should include the Reading Room");
   assert.ok(fs.existsSync(path.join(site, "icon.svg")));
   const shell = worker.match(/const SHELL = \[(.*?)\];/s);
   assert.ok(shell, "service worker should declare its offline shell");

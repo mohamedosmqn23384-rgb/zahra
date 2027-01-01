@@ -17,6 +17,8 @@ const model = groqApiKey
   : (/api\.groq\.com/i.test(configuredOpenAiBase) ? "gpt-4o-mini" : (process.env.OPENAI_MODEL || "gpt-4o-mini"));
 
 const tavilyApiKey = process.env.TAVILY_API_KEY;
+const supabaseUrl = (process.env.SUPABASE_URL || "").replace(/\\/$/, "");
+const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || "";
 const stripeTestModeReady = (process.env.STRIPE_SECRET_KEY || "").startsWith("sk_test_");
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
 
@@ -144,7 +146,7 @@ app.use(express.json({ limit: "25kb" }));
 app.use("/api", (request, response, next) => {
   response.set("Access-Control-Allow-Origin", "*");
   response.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  response.set("Access-Control-Allow-Headers", "Content-Type");
+  response.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
   if (request.method === "OPTIONS") return response.sendStatus(204);
   next();
 });
@@ -238,7 +240,7 @@ app.get("/api/health", async (_request, response) => {
       provider: "cloud_configured",
       web_search: groqBrowserSearchEnabled || tavilyApiKey ? "configured" : "not_configured",
       payments: "closed",
-      capabilities: { chat: "configured", teaching: "available", web_search: groqBrowserSearchEnabled || Boolean(tavilyApiKey) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", accounts: "not_configured", memberships: "disabled_until_accounts_and_database" }
+      capabilities: { chat: "configured", teaching: "available", web_search: groqBrowserSearchEnabled || Boolean(tavilyApiKey) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", accounts: supabaseUrl && supabasePublishableKey ? "configured" : "not_configured", memberships: "disabled_until_checkout_and_webhooks" }
     });
   }
   const localReady = await ollamaStatus();
@@ -248,8 +250,35 @@ app.get("/api/health", async (_request, response) => {
     provider: localReady ? "local" : "not_configured",
     web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured",
     payments: stripeTestModeReady ? "test_ready_only" : "closed",
-    capabilities: { chat: localReady ? "ready_local" : "not_configured", teaching: "available", web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", memberships: "preview_only" }
+    capabilities: { chat: localReady ? "ready_local" : "not_configured", teaching: "available", web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", accounts: supabaseUrl && supabasePublishableKey ? "configured" : "not_configured", memberships: "disabled_until_checkout_and_webhooks" }
   });
+});
+
+app.get("/api/account", async (request, response) => {
+  response.set("Cache-Control", "no-store");
+  const authorization = request.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ")) {
+    return response.status(401).json({ error: "Please sign in to view your account." });
+  }
+  if (!supabaseUrl || !supabasePublishableKey) {
+    return response.status(503).json({ error: "Account verification is not configured." });
+  }
+  try {
+    const verified = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: supabasePublishableKey, Authorization: authorization },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!verified.ok) return response.status(401).json({ error: "Your session has expired. Please sign in again." });
+    const user = await verified.json();
+    if (!user?.id) return response.status(401).json({ error: "Your session could not be verified." });
+    return response.json({
+      id: user.id,
+      email: user.email || null,
+      email_verified: Boolean(user.email_confirmed_at || user.confirmed_at)
+    });
+  } catch {
+    return response.status(502).json({ error: "We could not verify your account just now." });
+  }
 });
 
 app.post("/api/create-checkout-session", (_request, response) => {

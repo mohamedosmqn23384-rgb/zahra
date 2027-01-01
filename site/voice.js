@@ -53,7 +53,7 @@
   const stop = document.createElement("button");
   stop.type = "button";
   stop.textContent = "Stop voice";
-  stop.addEventListener("click", () => window.speechSynthesis?.cancel());
+  stop.addEventListener("click", () => endVoiceSession());
   tools.append(stop);
 
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -86,70 +86,135 @@
   `;
   document.head.append(voiceStyle);
 
-  if (mic && Recognition) {
-    let recognition = null;
-    let listening = false;
-    let heardSpeech = false;
-    mic.textContent = "Tap to speak";
-    mic.setAttribute("aria-label", "Tap to speak to Zahra");
-    mic.setAttribute("aria-pressed", "false");
-    mic.addEventListener("click", () => {
-      if (listening && recognition) {
-        mic.textContent = "Finishing…";
-        recognition.stop();
+  let voiceSessionActive = false;
+  let recognition = null;
+  let listening = false;
+  let waitingForReply = false;
+  let finalTranscript = "";
+  let silenceTimer = null;
+  let restartTimer = null;
+  let restartAfterReplyTimer = null;
+
+  function showVoiceState() {
+    if (!mic) return;
+    mic.classList.toggle("is-listening", voiceSessionActive);
+    mic.setAttribute("aria-pressed", String(voiceSessionActive));
+    mic.textContent = voiceSessionActive ? "Stop hands-free" : "Start hands-free";
+    mic.setAttribute("aria-label", voiceSessionActive
+      ? "Stop hands-free voice conversation"
+      : "Start hands-free voice conversation with Zahra");
+  }
+
+  function startRecognition() {
+    if (!voiceSessionActive || waitingForReply || listening || !Recognition) return;
+    clearTimeout(restartTimer);
+    recognition = new Recognition();
+    recognition.lang = language.value;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    listening = true;
+    if (status) status.textContent = "Zahra is listening. Just speak naturally.";
+    recognition.onresult = event => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0]?.transcript?.trim();
+        if (!transcript) continue;
+        if (event.results[i].isFinal) finalTranscript += (finalTranscript ? " " : "") + transcript;
+        else interim += transcript;
+      }
+      if (finalTranscript || interim) {
+        if (status) status.textContent = interim
+          ? "I can hear you…"
+          : "Got that. I'm waiting for you to finish.";
+        clearTimeout(silenceTimer);
+        silenceTimer = setTimeout(() => {
+          if (!voiceSessionActive || !finalTranscript.trim()) return;
+          waitingForReply = true;
+          try { recognition?.stop(); } catch {}
+        }, 1250);
+      }
+    };
+    recognition.onerror = event => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        if (status) status.textContent = "Microphone permission is blocked. Allow it in your browser settings, then start hands-free again.";
+        endVoiceSession(false);
+      } else if (event.error !== "no-speech" && status) {
+        status.textContent = "Voice connection interrupted. Trying to reconnect…";
+      }
+    };
+    recognition.onend = () => {
+      listening = false;
+      recognition = null;
+      if (!voiceSessionActive) return;
+      if (waitingForReply && finalTranscript.trim()) {
+        const message = finalTranscript.trim();
+        finalTranscript = "";
+        clearTimeout(silenceTimer);
+        if (status) status.textContent = "Sending your words to Zahra…";
+        input.value = message;
+        form.requestSubmit();
+        // If a server error prevents a spoken reply, resume listening shortly.
+        clearTimeout(restartAfterReplyTimer);
+        restartAfterReplyTimer = setTimeout(() => {
+          if (voiceSessionActive && waitingForReply) {
+            waitingForReply = false;
+            startRecognition();
+          }
+        }, 18000);
         return;
       }
-      // Stop any reply so the visitor can speak naturally.
-      window.speechSynthesis?.cancel();
-      recognition = new Recognition();
-      heardSpeech = false;
-      recognition.lang = language.value;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      listening = true;
-      mic.classList.add("is-listening");
-      mic.setAttribute("aria-pressed", "true");
-      mic.textContent = "Listening… tap to finish";
-      if (status) status.textContent = "I'm listening. Speak now.";
-      recognition.onresult = event => {
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-        if (transcript) {
-          heardSpeech = true;
-          input.value = transcript;
-        }
-      };
-      recognition.onerror = event => {
-        if (status) status.textContent = event.error === "not-allowed"
-          ? "Microphone permission is blocked. Allow microphone access in your browser settings."
-          : "I couldn't hear that. Please tap the microphone and try again.";
-      };
-      recognition.onend = () => {
-        listening = false;
-        mic.classList.remove("is-listening");
-        mic.setAttribute("aria-pressed", "false");
-        mic.textContent = "Tap to speak";
-        if (heardSpeech && input.value.trim()) {
-          if (status) status.textContent = "Sending your message to Zahra…";
-          form.requestSubmit();
-        } else if (status) {
-          status.textContent = "No speech detected. Tap the microphone and try again.";
-        }
-        recognition = null;
-      };
-      try { recognition.start(); }
-      catch {
-        listening = false;
-        mic.classList.remove("is-listening");
-        mic.setAttribute("aria-pressed", "false");
-        mic.textContent = "Tap to speak";
-        if (status) status.textContent = "Voice input could not start. Please try again.";
+      if (!waitingForReply) {
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(startRecognition, 350);
       }
+    };
+    try {
+      recognition.start();
+    } catch {
+      listening = false;
+      recognition = null;
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(startRecognition, 900);
+    }
+  }
+
+  function endVoiceSession(updateStatus = true) {
+    voiceSessionActive = false;
+    waitingForReply = false;
+    clearTimeout(silenceTimer);
+    clearTimeout(restartTimer);
+    clearTimeout(restartAfterReplyTimer);
+    try { recognition?.abort(); } catch {}
+    recognition = null;
+    listening = false;
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+    showVoiceState();
+    if (updateStatus && status) status.textContent = "Hands-free voice is off.";
+  }
+
+  if (mic && Recognition) {
+    showVoiceState();
+    mic.addEventListener("click", () => {
+      if (voiceSessionActive) {
+        endVoiceSession();
+        return;
+      }
+      window.speechSynthesis?.cancel();
+      voiceSessionActive = true;
+      waitingForReply = false;
+      finalTranscript = "";
+      showVoiceState();
+      if (status) status.textContent = "Starting microphone…";
+      startRecognition();
     });
   } else if (mic) {
     mic.textContent = "Voice not supported here";
     mic.disabled = true;
     mic.title = "Try opening Zahra in Chrome on Android or a supported browser.";
   }
+
 
   function chooseVoice(lang) {
     const voices = window.speechSynthesis?.getVoices?.() || [];
@@ -280,8 +345,24 @@
     const voice = chooseVoice(utterance.lang);
     if (voice) utterance.voice = voice;
     utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    utterance.onend = () => {
+      setSpeaking(false);
+      if (voiceSessionActive) {
+        waitingForReply = false;
+        clearTimeout(restartAfterReplyTimer);
+        finalTranscript = "";
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(startRecognition, 450);
+      }
+    };
+    utterance.onerror = () => {
+      setSpeaking(false);
+      if (voiceSessionActive) {
+        waitingForReply = false;
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(startRecognition, 600);
+      }
+    };
     window.speechSynthesis.speak(utterance);
   }
 

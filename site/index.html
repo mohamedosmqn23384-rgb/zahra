@@ -634,7 +634,7 @@
       function startListeningAgain() {
         if (!voiceActive || voiceBusy || !Recognition || recognitionRunning) return;
         clearTimeout(restartVoiceTimer);
-        restartVoiceTimer = setTimeout(() => {
+        if (!voiceActive || voiceBusy || recognitionRunning) return;
           if (!voiceActive || voiceBusy || recognitionRunning) return;
           try {
             recognition = new Recognition();
@@ -676,7 +676,6 @@
             updateVoiceButton();
             setPresence("idle");
           }
-        }, 450);
       }
       function stopVoiceConversation() {
         voiceActive = false;

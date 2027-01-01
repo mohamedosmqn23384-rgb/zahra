@@ -699,7 +699,6 @@
         updateVoiceButton();
         startListeningAgain();
       }
-      if (!Recognition) voiceInput.disabled = true;
       voiceInput.addEventListener("click", () => {
         if (voiceActive) stopVoiceConversation();
         else startVoiceConversation();

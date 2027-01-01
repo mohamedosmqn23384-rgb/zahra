@@ -184,6 +184,22 @@ async function ollamaStatus() {
   }
 }
 
+const publicPlans = [
+  { id: "free", name: "Zahra Free", price_gbp_month: 0, status: "available", checkout: false },
+  { id: "extra", name: "Zahra Extra", price_gbp_month: 4.99, status: "planned", checkout: false },
+  { id: "family", name: "Zahra Family", price_gbp_month: 8.99, status: "planned", checkout: false },
+  { id: "business", name: "Zahra Business", price_gbp_month: null, status: "in_development", checkout: false }
+];
+
+app.get("/api/plans", (_request, response) => {
+  response.set("Cache-Control", "public, max-age=300");
+  response.json({
+    currency: "GBP",
+    plans: publicPlans,
+    note: "Paid prices are proposals only. No plan is currently available to purchase."
+  });
+});
+
 app.get("/api/health", async (_request, response) => {
   response.set("Cache-Control", "no-store");
   // Health checks must be fast: do not make visitors wait for a separate AI-provider
@@ -195,7 +211,8 @@ app.get("/api/health", async (_request, response) => {
       ai: "configured",
       provider: "cloud_configured",
       web_search: groqBrowserSearchEnabled || tavilyApiKey ? "configured" : "not_configured",
-      payments: stripeTestModeReady ? "test_ready" : "needs_test_key"
+      payments: stripeTestModeReady ? "test_ready_only" : "closed",
+      capabilities: { chat: "configured", teaching: "available", web_search: groqBrowserSearchEnabled || Boolean(tavilyApiKey) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", memberships: "preview_only" }
     });
   }
   const localReady = await ollamaStatus();
@@ -204,7 +221,8 @@ app.get("/api/health", async (_request, response) => {
     ai: localReady ? "ready" : "not_configured",
     provider: localReady ? "local" : "not_configured",
     web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured",
-    payments: stripeTestModeReady ? "test_ready" : "needs_test_key"
+    payments: stripeTestModeReady ? "test_ready_only" : "closed",
+    capabilities: { chat: localReady ? "ready_local" : "not_configured", teaching: "available", web_search: (tavilyApiKey || groqBrowserSearchEnabled) ? "configured" : "not_configured", weather: "frontend_open_meteo", voice_input: "browser_dependent", voice_output: "browser_dependent", sign_translation: "not_available", maps_directions: "not_available", memberships: "preview_only" }
   });
 });
 
@@ -303,6 +321,9 @@ app.post("/api/chat", async (request, response) => {
     ? request.body.location.area.trim().slice(0, 180)
     : "";
   const preferredLanguage = typeof request.body?.language === "string" ? request.body.language.trim().slice(0, 35) : "";
+  const languageContext = preferredLanguage
+    ? `\\n\\nThe visitor selected this voice/input language preference: ${preferredLanguage}. Respect the actual language of each message first. If they write or speak in another language, follow that language naturally; do not force the selected voice language onto typed conversation.`
+    : "";
   if (!lastUserMessage?.content) {
     return response.status(400).json({ error: "Please enter a message." });
   }

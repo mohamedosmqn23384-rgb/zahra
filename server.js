@@ -24,7 +24,7 @@ const stripeSecretKey = process.env.STRIPE_SECRET_KEY || "";
 const stripePriceExtraId = process.env.STRIPE_PRICE_EXTRA_ID || "";
 const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-const siteUrl = (process.env.SITE_URL || "https://zahra-ai-home.onrender.com").replace(/\\/$/, "");
+const siteUrl = (process.env.SITE_URL || "https://zahra-ai-home.onrender.com").replace(/\/$/, "");
 const stripeTestModeReady = stripeSecretKey.startsWith("sk_test_") && Boolean(stripePriceExtraId) && Boolean(stripeWebhookSecret) && Boolean(supabaseServiceRoleKey);
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
 

@@ -349,6 +349,62 @@
       }
     </style>
 
+  
+    <style>
+      /* Final readability pass: decorative notes sit below the Z, never over text. */
+      .art {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:14px !important;
+        min-height:0 !important;
+        padding:24px 0 12px !important;
+      }
+      .art .sun {
+        flex:0 0 auto;
+        margin:0 auto 8px;
+      }
+      .art .float-card,
+      .art .float-card.one,
+      .art .float-card.two {
+        position:relative !important;
+        inset:auto !important;
+        left:auto !important;
+        right:auto !important;
+        top:auto !important;
+        bottom:auto !important;
+        transform:none !important;
+        z-index:2;
+        width:fit-content;
+        max-width:min(100%, 300px);
+        padding:13px 17px;
+        font-size:14px;
+        line-height:1.6;
+        overflow-wrap:anywhere;
+        text-align:left;
+      }
+      .art .float-card strong { font-size:13px; line-height:1.5; }
+      .hero-copy { font-size:16px; line-height:1.8; }
+      .chat .message { font-size:14px; line-height:1.7; overflow-wrap:anywhere; }
+      .chat .chat-form input { font-size:15px; }
+      .chat .talk-button, .chat .voice-tools button { font-size:12px; }
+      .demo-copy, .feature p, .features-head p, .download-layout p { font-size:14px; line-height:1.8; }
+      @media (max-width:760px) {
+        .art { gap:12px !important; padding:16px 0 8px !important; }
+        .art .sun { width:min(250px, 64vw); }
+        .art .float-card, .art .float-card.one, .art .float-card.two {
+          max-width:100%;
+          font-size:13px;
+        }
+        .hero-copy { font-size:15px; }
+        .chat { padding:16px !important; }
+        .chat .message { max-width:100%; font-size:14px; }
+        .chat .chat-top { gap:8px; flex-wrap:wrap; }
+        .chat-actions { flex-wrap:wrap; }
+      }
+    </style>
+
   </head>
   <body>
     <header class="shell topbar">

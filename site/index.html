@@ -1644,7 +1644,8 @@
           });
           const account = await response.json();
           if (!response.ok) { showAccountMessage(account.error || "Account verification is temporarily unavailable."); return; }
-          accountIntro.textContent = "Signed in as " + (account.email || "your account") + (account.email_verified ? " · email verified." : " · please verify your email.");\n          refreshTestCheckoutButton(session, account.email_verified);
+          accountIntro.textContent = "Signed in as " + (account.email || "your account") + (account.email_verified ? " · email verified." : " · please verify your email.");
+          refreshTestCheckoutButton(session, account.email_verified);
         } catch {
           showAccountMessage("You are signed in, but account verification is temporarily unavailable.");
         }
@@ -1781,5 +1782,5 @@
       }
     </script>
   <footer style="padding:22px 24px;text-align:center;color:#777;font:12px sans-serif"><a href="./advertising.html">Advertising</a> · <a href="./privacy.html">Privacy</a> · <a href="mailto:mohamedosmqn23384@gmail.com">Contact Zahra</a></footer>
-  <footer class="site-contact" style="padding:24px;text-align:center;color:#6c6965;font-size:12px">Questions? <a href="mailto:mohamedosmqn23384@gmail.com">Contact Zahra</a></footer>\n</body>
+</body>
 </html>

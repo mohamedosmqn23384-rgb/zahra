@@ -60,7 +60,6 @@ jobs:
           name: zahra-android-unsigned-aab
           path: android-app/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
-          retention-days: 14
 
   live-smoke:
     runs-on: ubuntu-latest

@@ -606,6 +606,7 @@
       @media(max-width:370px){.sign-room-stage{grid-template-columns:1fr}.sign-room-avatar{min-height:150px}.sign-room-avatar .sign-avatar-wrap{height:90px}.sign-room-avatar .sign-avatar{transform:scale(.95)}}
     </style>
 
+<style>.plans-section{padding:78px 0 86px;border-top:1px solid var(--line)}.plans-intro{max-width:620px;margin:15px 0 27px;color:var(--muted);font-size:14px;line-height:1.8}.plans-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.plan{padding:21px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.plan h3{margin:0 0 9px;font:400 22px var(--serif)}.plan-price{margin:0 0 12px;color:var(--ink);font:400 27px var(--serif)}.plan-price small{font:11px var(--sans);color:var(--muted)}.plan p,.plan li{color:var(--muted);font-size:11px;line-height:1.7}.plan ul{padding-left:17px;margin:12px 0 0}.plan-status{display:inline-block;margin-top:13px;padding:6px 9px;border-radius:999px;background:#f8eee7;color:#87503a;font-size:9px;font-weight:700;letter-spacing:.04em}.plans-footnote{margin:17px 0 0;color:var(--muted);font-size:10px;line-height:1.6}@media(max-width:850px){.plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.plans-grid{grid-template-columns:1fr}.plan{padding:18px}}</style>
 </head>
   <body>
     <header class="shell topbar">
@@ -613,6 +614,7 @@
       <nav class="nav" aria-label="Main navigation">
         <a href="#about">The idea</a>
         <a href="#experience">Try Zahra</a>
+        <a href="#plans">Plans</a>
         <div class="share-wrap">
           <button class="share-main" id="share-zahra" type="button" aria-label="Share Zahra with other apps" title="Share Zahra"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"></path></svg></button>
         </div>
@@ -810,6 +812,19 @@
             <p>A personal project, made with care. More good things can grow from here.</p>
           </article>
         </div>
+      </section>
+
+      <section class="shell plans-section" id="plans" aria-labelledby="plans-title">
+        <div class="section-label">A fair way to grow</div>
+        <h2 id="plans-title">A place for everyone.<br>A plan for every need.</h2>
+        <p class="plans-intro">Zahra will aim to keep essential conversation, accessibility and learning available to everyone. Optional memberships are being prepared for people and organisations who need more.</p>
+        <div class="plans-grid">
+          <article class="plan"><h3>Zahra Free</h3><p class="plan-price">£0 <small>always free</small></p><p>Start chatting and discover the essentials.</p><ul><li>Basic AI conversations</li><li>Core learning and writing</li><li>Essential accessibility features</li></ul><span class="plan-status">Available now · subject to service limits</span></article>
+          <article class="plan"><h3>Zahra Extra</h3><p class="plan-price">£4.99 <small>/ month proposed</small></p><p>For people who want more room to explore.</p><ul><li>Higher usage limits, when available</li><li>Advanced tools as released</li><li>More personalisation options</li></ul><span class="plan-status">Planned · not available to buy</span></article>
+          <article class="plan"><h3>Zahra Family</h3><p class="plan-price">£8.99 <small>/ month proposed</small></p><p>One membership concept for a household.</p><ul><li>Separate family profiles</li><li>Shared learning options</li><li>Family-friendly controls, when ready</li></ul><span class="plan-status">Planned · not available to buy</span></article>
+          <article class="plan"><h3>Zahra Business</h3><p class="plan-price">Let's talk</p><p>For organisations exploring useful AI support.</p><ul><li>Business and education use cases</li><li>Team options to be developed</li><li>Privacy and admin controls</li></ul><span class="plan-status">In development</span></article>
+        </div>
+        <p class="plans-footnote">These are proposed plans, not an offer to purchase. No subscription is being sold here. Features and prices may change after testing. Essential accessibility features will not be placed behind a paywall.</p>
       </section>
 
       <section class="shell download-section" id="get-zahra">

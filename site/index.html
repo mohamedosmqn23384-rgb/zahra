@@ -1375,16 +1375,20 @@
 
       async function checkStatus() {
         try {
-          const response = await fetch("https://zahra-ai-live.onrender.com/api/health");
+          const response = await fetch("https://zahra-ai-live.onrender.com/api/status");
           const status = await response.json();
-          chatStatus.textContent = status.provider === "local" || status.provider === "cloud_configured"
+          chatStatus.textContent = status.provider === "local" || status.provider === "cloud_ready"
             ? "Ready to chat"
-            : "AI setup needed";
+            : status.provider === "cloud_unavailable"
+              ? "AI connection issue"
+              : "AI setup needed";
           demoStatus.textContent = status.provider === "local"
             ? "Local AI is responding · Conversations stay on this machine"
-            : status.provider === "cloud_configured"
-              ? "Come say hello — Zahra is ready to chat."
-              : "AI connection needed: add an API key in the hosting settings";
+            : status.provider === "cloud_ready"
+              ? "Come say hello — Zahra's AI connection has been checked."
+              : status.provider === "cloud_unavailable"
+                ? "Zahra's AI provider could not be reached. Please try again shortly."
+                : "AI connection needed: add an API key in the hosting settings";
         } catch {
           chatStatus.textContent = "offline";
           demoStatus.textContent = "Zahra’s server is offline. Please try again later.";

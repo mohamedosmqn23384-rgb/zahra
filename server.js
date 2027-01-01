@@ -218,7 +218,7 @@ app.post("/api/speech", async (request, response) => {
     return response.status(503).json({ error: "Zahra's natural voice needs a Groq API key." });
   }
   const input = typeof request.body?.text === "string" ? request.body.text.trim() : "";
-  if (!input || input.length > 200) {
+  if (!input || input.length > 180) {
     return response.status(400).json({ error: "Speech text must be between 1 and 200 characters." });
   }
   try {
@@ -231,7 +231,7 @@ app.post("/api/speech", async (request, response) => {
       body: JSON.stringify({
         model: "canopylabs/orpheus-v1-english",
         voice: "hannah",
-        input,
+        input: `[warm gentle] ${input}`,
         response_format: "wav"
       }),
       signal: AbortSignal.timeout(20000)

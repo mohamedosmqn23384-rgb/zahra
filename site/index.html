@@ -647,11 +647,11 @@
             chatStatus.textContent = "listening";
           };
           recognition.onresult = (event) => {
+            if (voiceBusy) return;
             const result = event.results[event.results.length - 1];
             if (!result.isFinal || !result[0].transcript.trim()) return;
             input.value = result[0].transcript.trim();
             voiceBusy = true;
-            try { recognition.stop(); } catch {}
             if (input.value) form.requestSubmit();
           };
           recognition.onerror = (event) => {
@@ -860,6 +860,7 @@
         if (!text) return;
         messages.append(makeMessage(text, "You"));
         input.value = "";
+        voiceBusy = voiceActive;
         sendButton.disabled = true;
         input.disabled = true;
         chatStatus.textContent = "thinking";
@@ -886,7 +887,6 @@
           chatStatus.textContent = data.provider === "local" ? "local AI ready" : "cloud AI ready";
           if (voiceActive) {
             voiceBusy = true;
-            try { recognition?.stop(); } catch {}
             try {
               await speakWithZahra(data.reply);
             } catch (speechError) {
@@ -897,7 +897,7 @@
             }
             if (voiceActive) {
               voiceBusy = false;
-              startListeningAgain();
+              if (!recognitionRunning) startListeningAgain();
             } else setPresence("idle");
           } else setPresence("idle");
         } catch (error) {
@@ -906,7 +906,7 @@
           chatStatus.textContent = "could not connect";
           if (voiceActive) {
             voiceBusy = false;
-            startListeningAgain();
+            if (!recognitionRunning) startListeningAgain();
           } else setPresence("idle");
         } finally {
           sendButton.disabled = false;

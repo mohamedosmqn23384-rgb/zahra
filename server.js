@@ -385,6 +385,11 @@ async function saveStripeMembership(subscription, customerId) {
   });
 }
 
+app.get("/api/billing-status", (_request, response) => {
+  response.set("Cache-Control", "no-store");
+  response.json({ test_checkout_enabled: stripeTestModeReady, mode: stripeTestModeReady ? "test" : "closed" });
+});
+
 app.post("/api/create-checkout-session", async (request, response) => {
   try {
     const user = await getVerifiedSupabaseUser(request);

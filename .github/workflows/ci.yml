@@ -46,11 +46,20 @@ jobs:
       - name: Build Android debug APK
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
+      - name: Build unsigned Android App Bundle for release preparation
+        working-directory: android-app
+        run: gradle bundleRelease --no-daemon
       - name: Upload Android debug APK for testing
         uses: actions/upload-artifact@v4
         with:
           name: zahra-android-debug-apk
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload unsigned Android App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: zahra-android-unsigned-aab
+          path: android-app/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
           retention-days: 14
 
   live-smoke:

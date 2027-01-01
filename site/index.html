@@ -619,6 +619,7 @@
         <a href="#plans">Plans</a>
         <a href="/reading.html">Reading room</a>
         <button class="nav-cta" id="account-open" type="button">Sign in</button>
+        <button class="nav-cta" id="signup-open" type="button">Create account</button>
         <div class="share-wrap">
           <button class="share-main" id="share-zahra" type="button" aria-label="Share Zahra with other apps" title="Share Zahra"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"></path></svg></button>
         </div>
@@ -827,14 +828,14 @@
       <section class="shell plans-section" id="plans" aria-labelledby="plans-title">
         <div class="section-label">A fair way to grow</div>
         <h2 id="plans-title">A place for everyone.<br>A plan for every need.</h2>
-        <p class="plans-intro">Zahra will aim to keep essential conversation, accessibility and learning available to everyone. Optional memberships are being prepared for people and organisations who need more.</p>
+        <p class="plans-intro">Create your free Zahra account to get started. Optional membership is planned at £14.99 per month, with secure checkout being completed before any payment is taken.</p>
         <div class="plans-grid">
           <article class="plan"><h3>Zahra Free</h3><p class="plan-price">£0 <small>always free</small></p><p>Start chatting and discover the essentials.</p><ul><li>Basic AI conversations</li><li>Core learning and writing</li><li>Essential accessibility features</li></ul><span class="plan-status">Available now · subject to service limits</span></article>
-          <article class="plan"><h3>Zahra Extra</h3><p class="plan-price">£4.99 <small>/ month proposed</small></p><p>For people who want more room to explore.</p><ul><li>Higher usage limits, when available</li><li>Advanced tools as released</li><li>More personalisation options</li></ul><span class="plan-status">Planned · not available to buy</span><button id="extra-checkout-button" class="button" type="button" hidden style="margin-top:14px">Test checkout · no real payment</button></article>
+          <article class="plan"><h3>Zahra Extra</h3><p class="plan-price">£14.99 <small>/ month</small></p><p>For people who want more room to explore.</p><ul><li>Higher usage limits</li><li>Advanced tools as released</li><li>More personalisation options</li></ul><span class="plan-status" id="extra-plan-status">Membership checkout being connected securely</span><button id="extra-signup-button" class="button" type="button" style="margin-top:14px">Create an account</button><button id="extra-checkout-button" class="button" type="button" hidden style="margin-top:14px">Subscribe securely</button></article>
           <article class="plan"><h3>Zahra Family</h3><p class="plan-price">£8.99 <small>/ month proposed</small></p><p>One membership concept for a household.</p><ul><li>Separate family profiles</li><li>Shared learning options</li><li>Family-friendly controls, when ready</li></ul><span class="plan-status">Planned · not available to buy</span></article>
           <article class="plan"><h3>Zahra Business</h3><p class="plan-price">Let's talk</p><p>For organisations exploring useful AI support.</p><ul><li>Business and education use cases</li><li>Team options to be developed</li><li>Privacy and admin controls</li></ul><span class="plan-status">In development</span></article>
         </div>
-        <p class="plans-footnote">These are proposed plans, not an offer to purchase. No subscription is being sold here. Features and prices may change after testing. Essential accessibility features will not be placed behind a paywall.</p>
+        <p class="plans-footnote">You can create a free account now. Paid checkout will appear only after payment processing and subscription records have passed their security checks. Essential accessibility features will not be placed behind a paywall.</p>
       </section>
 
       <section class="shell download-section" id="get-zahra">
@@ -1651,6 +1652,12 @@
         }
       }
       const extraCheckoutButton = document.querySelector("#extra-checkout-button");
+      const extraPlanStatus = document.querySelector("#extra-plan-status");
+      const signupOpenButton = document.querySelector("#signup-open");
+      const extraSignupButton = document.querySelector("#extra-signup-button");
+      function openSignup() { setAccountMode("signup"); openAccount(); }
+      signupOpenButton?.addEventListener("click", openSignup);
+      extraSignupButton?.addEventListener("click", openSignup);
       async function refreshTestCheckoutButton(session, emailVerified) {
         if (!extraCheckoutButton) return;
         extraCheckoutButton.hidden = true;
@@ -1659,6 +1666,7 @@
           const status = await fetch("https://zahra-ai-live.onrender.com/api/billing-status", { cache: "no-store" });
           const billing = await status.json();
           extraCheckoutButton.hidden = !(status.ok && billing.checkout_enabled);
+        if (extraPlanStatus && status.ok && billing.checkout_enabled) extraPlanStatus.textContent = "Available · secure Stripe checkout";
         } catch { extraCheckoutButton.hidden = true; }
       }
       extraCheckoutButton?.addEventListener("click", async () => {
@@ -1678,7 +1686,7 @@
         } catch (error) {
           showAccountMessage(error.message);
           openAccount();
-          extraCheckoutButton.textContent = "Test checkout · no real payment";
+          extraCheckoutButton.textContent = "Subscribe securely";
           extraCheckoutButton.disabled = false;
         }
       });

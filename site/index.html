@@ -197,7 +197,6 @@
       .footer .brand { font-size: 15px; }
       .footer .brand-mark { width: 25px; height: 25px; font-size: 15px; }
       .footer p { margin: 0; color: var(--muted); font-size: 10px; }
-
       /* Keep the conversation inside the page so it never covers other sections */
       .demo-layout { grid-template-columns: .8fr 1.2fr; }
       .demo-layout > div:first-child { max-width: 390px; }
@@ -341,7 +340,8 @@
       }
       .presence-orb::after { border-color:#ed70483b; }
       .presence-caption { text-align:left; white-space:normal; color:#a64c30; font-weight:600; }
-      .chat .chat-form { order:1; margin-top:12px; padding:0 0 13px; border:0; border-bottom:1px solid #f1e5dc; }
+      .chat .chat-form { order:0; margin-top:7px; padding:0 0 13px; border:0; border-bottom:1px solid #f1e5dc; }
+      .chat .write-question-label { order:0; margin-top:5px; color:#a64c30; font:600 12px var(--sans); }
       .chat-form input { color:#302720; border-color:#ead9cd; background:#fff9f4; }
       .chat-form input::placeholder { color:#9b8a7d; }
       .chat-form input:focus { border-color:#e97850; box-shadow:0 0 0 3px #ed70481a; }
@@ -386,8 +386,7 @@
         align-items:center !important;
         justify-content:center !important;
         gap:14px !important;
-        min-height:0 !important;
-        padding:24px 0 12px !important;
+        min-height:0 !important;        padding:24px 0 12px !important;
       }
       .art .sun {
         flex:0 0 auto;
@@ -537,6 +536,12 @@
               <div class="presence-orb" aria-hidden="true">Z</div>
               <span class="presence-caption" id="presence-caption">Here with you</span>
             </div>
+            <div class="write-question-label">Or write your question</div>
+            <form class="chat-form" id="chat-form" onsubmit="return false;">
+              <label class="sr-only" for="chat-input">Write your question to Zahra</label>
+              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Type or write a question…" required>
+              <button class="send" type="submit" aria-label="Send written question to Zahra">↑</button>
+            </form>
             <div class="language-welcome" role="note" aria-label="Multilingual welcome">
               <span class="language-welcome-icon" aria-hidden="true">🌍</span>
               <span><strong>Talk to me in any language</strong><small>Type or speak naturally. Every language and dialect is welcome — I’ll do my best to understand.</small></span>
@@ -580,14 +585,7 @@
                 <p class="sign-camera-hint">You can write, speak, or use sign language when recognition is available. Camera preview does not interpret signs yet.</p>
               </div>
             </section>
-            <div class="write-question-label">Or write your question</div>
-            <form class="chat-form" id="chat-form" onsubmit="return false;">
-              <label class="sr-only" for="chat-input">Write your question to Zahra</label>
-              <input id="chat-input" name="message" maxlength="1000" autocomplete="off" placeholder="Type or write a question…" required>
-              <button class="send" type="submit" aria-label="Send written question to Zahra">↑</button>
-            </form>
-            <div class="location-tools">
-              <button id="add-location" type="button">⌖ Add my location</button>
+            <div class="location-tools">              <button id="add-location" type="button">⌖ Add my location</button>
               <span id="location-status" role="status">Optional · only shared when you allow it</span>
             </div>
             <div class="quick-prompts" aria-label="Try a suggestion">
@@ -786,8 +784,7 @@
       const clearChat = document.querySelector("#clear-chat");
       const savedMemoryInput = document.querySelector("#saved-memory");
       const saveMemoryButton = document.querySelector("#save-memory");
-      const memoryStatus = document.querySelector("#memory-status");
-      const notesKey = "zahra-saved-notes-v1";
+      const memoryStatus = document.querySelector("#memory-status");      const notesKey = "zahra-saved-notes-v1";
       let savedMemory = "";
       try {
         savedMemory = localStorage.getItem(notesKey) || "";
@@ -986,8 +983,7 @@
           } finally {
             URL.revokeObjectURL(audioUrl);
             if (activeSpeechAudio === audio) activeSpeechAudio = null;
-          }
-        }
+          }        }
         if (runId === speechRunId) setPresence("idle");
         return runId === speechRunId;
       }
@@ -1186,8 +1182,7 @@
           signCompanionNote.textContent = "Camera access is unavailable in this browser. Please use the chat box to type your question.";
           return;
         }
-        signCameraStart.disabled = true;
-        signCompanionNote.textContent = "Your browser will ask permission to use the camera. Nothing is uploaded or recorded by this preview.";
+        signCameraStart.disabled = true;        signCompanionNote.textContent = "Your browser will ask permission to use the camera. Nothing is uploaded or recorded by this preview.";
         try {
           signCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
           signCameraVideo.srcObject = signCameraStream;

@@ -216,6 +216,17 @@
       @keyframes visual-arrival{from{transform:translateY(5px);opacity:.45}to{transform:translateY(0);opacity:1}}
       .deaf-friendly-mode .chat[data-state="thinking"],.deaf-friendly-mode .chat[data-state="listening"]{outline:2px solid #f4c8ad;outline-offset:3px}
       #deaf-mode-toggle[aria-pressed="true"]{background:#f4c8ad;color:#282724;font-weight:800}
+      .teaching-tools{margin:12px 0 0;border:1px solid #ffffff24;border-radius:13px;background:#ffffff08;overflow:hidden}
+      .teaching-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;color:#f4c8ad;font-size:12px;font-weight:700;cursor:pointer;list-style:none}
+      .teaching-tools summary::-webkit-details-marker{display:none}
+      .teaching-tools summary::after{content:"⌄";font-size:17px;transition:transform .2s ease}
+      .teaching-tools[open] summary::after{transform:rotate(180deg)}
+      .teaching-tools-intro{margin:0;padding:0 15px 10px;color:#c6c1b6;font-size:10px;line-height:1.5}
+      .teaching-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 13px}
+      .teaching-subjects button{min-height:40px;border:1px solid #ffffff25;border-radius:9px;padding:9px 10px;text-align:left;color:#f4eee5;background:#ffffff08;font-size:11px;cursor:pointer}
+      .teaching-subjects button:hover,.teaching-subjects button:focus-visible{border-color:#f4c8ad;background:#f4c8ad18}
+      .teaching-subjects button span{margin-right:7px;color:#f4c8ad}
+      @media(min-width:600px){.teaching-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}}
       .memory-note { margin:8px 0 0; color:#aaa59c; font-size:9px; text-align:center; }
       .memory-panel { margin-top:12px; padding:12px; border:1px solid #ffffff22; border-radius:10px; color:#d7d1c7; font-size:11px; }
       .memory-panel summary { cursor:pointer; color:#f4c8ad; }
@@ -657,6 +668,24 @@
               <span class="language-welcome-icon" aria-hidden="true">🌍</span>
               <span><strong>Every language is welcome</strong><small>Write or speak naturally. I’ll do my best to understand.</small></span>
             </div>
+            <details class="teaching-tools">
+              <summary><span>📚 Teaching <span style="font-weight:400;color:#c6c1b6">· learn something new</span></span></summary>
+              <p class="teaching-tools-intro">Choose a subject and Zahra will guide you step by step. You can ask for beginner, school or advanced explanations.</p>
+              <div class="teaching-subjects" aria-label="Choose a subject to learn">
+                <button type="button" data-teach="Maths"><span>＋</span>Maths</button>
+                <button type="button" data-teach="English"><span>✎</span>English</button>
+                <button type="button" data-teach="Science"><span>⚗</span>Science</button>
+                <button type="button" data-teach="Geography"><span>🌍</span>Geography</button>
+                <button type="button" data-teach="History"><span>◷</span>History</button>
+                <button type="button" data-teach="Languages"><span>文</span>Languages</button>
+                <button type="button" data-teach="Computing and digital skills"><span>⌘</span>Computing</button>
+                <button type="button" data-teach="Coding and programming"><span>‹/›</span>Coding</button>
+                <button type="button" data-teach="Art and design"><span>✦</span>Art &amp; design</button>
+                <button type="button" data-teach="Music"><span>♫</span>Music</button>
+                <button type="button" data-teach="Business and entrepreneurship"><span>↗</span>Business</button>
+                <button type="button" data-teach="Life skills and practical learning"><span>♡</span>Life skills</button>
+              </div>
+            </details>
             <div class="sign-companion-tools">
               <button class="sign-companion-toggle" id="sign-companion-toggle" type="button" aria-expanded="false" aria-controls="sign-companion-panel">
                 <span aria-hidden="true">🤟</span> Sign with Zahra <span class="sign-toggle-chevron" aria-hidden="true">⌄</span>
@@ -879,6 +908,15 @@
           chatInput.value = button.dataset.prompt || "";
           chatInput.focus();
           chatInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+      document.querySelectorAll("[data-teach]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const subject = button.dataset.teach;
+          const request = "Please teach me " + subject + ". Start by asking what level I am at, then teach me step by step in clear, simple language. Give examples, check my understanding with a short exercise, and be encouraging. Let me choose the pace.";
+          input.value = request;
+          form.requestSubmit();
+          document.querySelector(".teaching-tools")?.removeAttribute("open");
         });
       });
       const input = document.querySelector("#chat-input");

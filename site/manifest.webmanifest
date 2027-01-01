@@ -1,21 +1,21 @@
 {
-  "id": "./",
+  "id": "/",
   "name": "Zahra AI — Your thoughtful AI companion",
   "short_name": "Zahra",
   "description": "Ask, learn, create and explore with Zahra AI.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f8f6f1",
-  "theme_color": "#f8f6f1",
+  "background_color": "#fffaf4",
+  "theme_color": "#fffaf4",
   "categories": ["productivity", "education", "utilities"],
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

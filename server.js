@@ -21,7 +21,7 @@ const stripeTestModeReady = (process.env.STRIPE_SECRET_KEY || "").startsWith("sk
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
 
 function needsWebSearch(message) {
-  return /\b(search|look up|find online|on the internet|online|latest|current|today|tonight|this week|recent|news|weather|price|opening hours|website|what happened|when is the next)\b/i.test(message);
+  return /\b(search|look up|find online|on the internet|latest|current|today|tonight|this week|recent|news|weather|price|opening hours|when is the next)\b/i.test(message);
 }
 
 async function searchTheWeb(query) {

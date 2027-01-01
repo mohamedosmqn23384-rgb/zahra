@@ -529,6 +529,16 @@
       .sign-camera-frame video{object-fit:cover}
       .sign-camera-placeholder{color:#d4c9c0;font-size:13px;background:#302d2b}
       .sign-room-controls{width:100%;max-width:1100px;margin:0 auto}
+      .companion-personalise{display:grid;gap:7px;margin:0 0 13px;padding:13px;border:1px solid #ffffff24;border-radius:14px;background:#302b28}
+      .companion-personalise strong{color:#f4c8ad;font-size:14px}.companion-personalise p,.companion-private-note{margin:0;color:#cfc2b9;font-size:10px;line-height:1.5}
+      .companion-personalise label{margin-top:4px;color:#f4c8ad;font-size:11px}
+      .companion-personalise select{width:100%;max-width:420px;min-height:40px;padding:8px 10px;border:1px solid #ffffff35;border-radius:9px;color:#fff;background:#373330}
+      .sign-room-avatar[data-skin="light"] .sign-avatar-face,.sign-room-avatar[data-skin="light"] .sign-avatar-neck,.sign-room-avatar[data-skin="light"] .sign-avatar-arm{background:#e8bd9e}
+      .sign-room-avatar[data-skin="medium"] .sign-avatar-face,.sign-room-avatar[data-skin="medium"] .sign-avatar-neck,.sign-room-avatar[data-skin="medium"] .sign-avatar-arm{background:#b97856}
+      .sign-room-avatar[data-skin="deep"] .sign-avatar-face,.sign-room-avatar[data-skin="deep"] .sign-avatar-neck,.sign-room-avatar[data-skin="deep"] .sign-avatar-arm{background:#70432f}
+      .sign-room-avatar[data-style="headscarf"] .sign-avatar-hair,.sign-room-avatar[data-style="modest"] .sign-avatar-hair{top:2px;left:13px;width:45px;height:39px;border-radius:48% 48% 25% 25%;background:#3b302b}
+      .sign-room-avatar[data-style="kippah"] .sign-avatar-hair{top:1px;left:25px;width:21px;height:8px;border-radius:50%;background:#292c3c}
+      .sign-room-avatar[data-style="everyday"] .sign-avatar-body{background:#a95b48}
       .sign-room-controls>label{display:block;margin-bottom:6px;color:#f4c8ad;font-size:11px}
       .sign-room-controls select,.sign-room-write input{min-height:42px;padding:9px 12px;border:1px solid #ffffff35;border-radius:10px;color:#fff;background:#373330}
       .sign-room-controls select{width:100%;max-width:420px}
@@ -629,6 +639,24 @@
                 <div class="sign-camera-placeholder" id="sign-camera-placeholder">Your camera will appear here</div>
               </div>
               <div class="sign-room-controls">
+                <div class="companion-personalise">
+                  <strong>Make Zahra feel familiar</strong>
+                  <p>She can use your region as a starting point, or follow the appearance you choose. You can change this anytime.</p>
+                  <label for="companion-region">Region or country</label>
+                  <select id="companion-region">
+                    <option value="auto">Use my browser's region (suggested)</option>
+                    <option value="uk">United Kingdom</option><option value="us">United States</option><option value="somalia">Somalia</option><option value="kenya">Kenya</option><option value="ireland">Ireland</option><option value="other">Another country</option>
+                  </select>
+                  <label for="companion-look">Companion appearance</label>
+                  <select id="companion-look">
+                    <option value="auto">Suggest a look for my region</option><option value="light">Light skin tone</option><option value="medium">Medium skin tone</option><option value="deep">Deep skin tone</option>
+                  </select>
+                  <label for="companion-style">Clothing style</label>
+                  <select id="companion-style">
+                    <option value="regional">Regional style suggestion</option><option value="everyday">Everyday clothing</option><option value="modest">Modest clothing</option><option value="headscarf">Headscarf</option><option value="kippah">Kippah</option><option value="custom">I'll choose later</option>
+                  </select>
+                  <span class="companion-private-note">Your choices stay on this device. Zahra does not guess your religion, ethnicity or identity from your camera, face or voice.</span>
+                </div>
                 <label for="sign-language-choice">Your sign language</label>
                 <select id="sign-language-choice">
                   <option value="">Choose a sign language</option><option value="British Sign Language (BSL)">British Sign Language (BSL)</option><option value="American Sign Language (ASL)">American Sign Language (ASL)</option><option value="Kenyan Sign Language (KSL)">Kenyan Sign Language (KSL)</option><option value="Somali Sign Language">Somali Sign Language</option><option value="International Sign">International Sign</option><option value="Another sign language">Another sign language / not listed</option>
@@ -1204,6 +1232,29 @@
       const signCompanionPanel = document.querySelector("#sign-companion-panel");
       const signLanguageChoice = document.querySelector("#sign-language-choice");
       const signCompanionNote = document.querySelector("#sign-companion-note");
+      const companionAvatar = document.querySelector(".sign-room-avatar");
+      const regionChoice = document.querySelector("#companion-region");
+      const lookChoice = document.querySelector("#companion-look");
+      const styleChoice = document.querySelector("#companion-style");
+      function applyCompanionPreferences(){
+        const region = regionChoice?.value || "auto";
+        const look = lookChoice?.value || "auto";
+        const style = styleChoice?.value || "regional";
+        const locale = (navigator.language || "en-GB").toLowerCase();
+        const inferredRegion = locale.includes("-us") ? "us" : locale.includes("-ke") ? "kenya" : locale.includes("-so") ? "somalia" : locale.includes("-ie") ? "ireland" : "uk";
+        const chosenRegion = region === "auto" ? inferredRegion : region;
+        const suggestedSkin = ({somalia:"deep",kenya:"deep",uk:"light",ireland:"light",us:"medium"})[chosenRegion] || "medium";
+        const skin = look === "auto" ? suggestedSkin : look;
+        const clothing = style === "regional" ? ({somalia:"modest",kenya:"regional",uk:"everyday",ireland:"everyday",us:"everyday"})[chosenRegion] || "everyday" : style;
+        if(companionAvatar){companionAvatar.dataset.skin=skin;companionAvatar.dataset.style=clothing;}
+        try{localStorage.setItem("zahraCompanionPrefs",JSON.stringify({region,look,style}));}catch{}
+      }
+      try{
+        const saved=JSON.parse(localStorage.getItem("zahraCompanionPrefs")||"null");
+        if(saved){if(regionChoice&&saved.region)regionChoice.value=saved.region;if(lookChoice&&saved.look)lookChoice.value=saved.look;if(styleChoice&&saved.style)styleChoice.value=saved.style;}
+      }catch{}
+      [regionChoice,lookChoice,styleChoice].forEach(el=>el?.addEventListener("change",applyCompanionPreferences));
+      applyCompanionPreferences();
       const signRoomClose = document.querySelector("#sign-room-close");
       function openSignRoom(){signCompanionToggle?.setAttribute("aria-expanded","true");signCompanionPanel.hidden=false;document.body.style.overflow="hidden";}
       function closeSignRoom(){stopSignCamera();signCompanionToggle?.setAttribute("aria-expanded","false");signCompanionPanel.hidden=true;document.body.style.overflow="";}

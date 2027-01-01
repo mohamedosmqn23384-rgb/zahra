@@ -57,6 +57,7 @@ public class MainActivity extends Activity implements RecognitionListener {
     private TextToSpeech tts;
     private boolean voiceMode = false;
     private boolean modelLoading = false;
+    private boolean requestInFlight = false;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -283,8 +284,9 @@ public class MainActivity extends Activity implements RecognitionListener {
     }
 
     private void sendMessage(String text, boolean fromVoice) {
-        if (text == null || text.trim().isEmpty()) return;
-        if (fromVoice && speech != null) speech.setPause(true);
+        if (text == null || text.trim().isEmpty() || requestInFlight) return;
+        requestInFlight = true;
+        if (voiceMode && speech != null) speech.setPause(true);
         entry.setText("");
         addMessage(text, true);
         sendButton.setEnabled(false);
@@ -324,6 +326,7 @@ public class MainActivity extends Activity implements RecognitionListener {
                 runOnUiThread(() -> {
                     addMessage(reply, false);
                     sendButton.setEnabled(true);
+                    requestInFlight = false;
                     status.setText(voiceMode ? "I'm listening. Carry on whenever you're ready." : "Ready when you are.");
                     if (voiceMode && tts != null) {
                         tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
@@ -339,6 +342,7 @@ public class MainActivity extends Activity implements RecognitionListener {
                 runOnUiThread(() -> {
                     addMessage(message, false);
                     sendButton.setEnabled(true);
+                    requestInFlight = false;
                     status.setText("Please try again.");
                     if (voiceMode && speech != null) speech.setPause(false);
                 });

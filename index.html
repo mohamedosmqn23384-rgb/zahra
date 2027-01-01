@@ -675,7 +675,7 @@
         clearTimeout(restartVoiceTimer);
         try { recognition?.stop(); } catch {}
         recognitionRunning = false;
-        window.speechSynthesis?.cancel();
+        stopNaturalSpeech();
         updateVoiceButton();
         setPresence("idle");
         chatStatus.textContent = "voice conversation stopped";
@@ -699,17 +699,15 @@
         setTimeout(startVoiceConversation, 550);
       });
       updateVoiceButton();
-      voiceOutput.addEventListener("click", () => {
-        if (!lastReply || !("speechSynthesis" in window)) { chatStatus.textContent = "No reply to read aloud"; return; }
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(cleanForSpeech(lastReply));
-        utterance.lang = "en-GB";
-        utterance.rate = 0.92;
-        utterance.pitch = 1.04;
-        utterance.onstart = () => setPresence("speaking");
-        utterance.onend = () => setPresence("idle");
-        utterance.onerror = () => setPresence("idle");
-        window.speechSynthesis.speak(utterance);
+      voiceOutput.addEventListener("click", async () => {
+        if (!lastReply) { chatStatus.textContent = "No reply to read aloud"; return; }
+        stopNaturalSpeech();
+        try {
+          await speakWithZahra(lastReply);
+          chatStatus.textContent = "Zahra's natural voice";
+        } catch (error) {
+          chatStatus.textContent = error.message;
+        }
       });
       clearChat.addEventListener("click", () => {
         conversation = [];
@@ -735,6 +733,62 @@
           .replace(/<[^>]*>/g, " ")
           .replace(/\\s+/g, " ")
           .trim();
+      }
+
+      let speechRunId = 0;
+      let activeSpeechAudio = null;
+      function splitSpeechText(value) {
+        const words = cleanForSpeech(value).split(/\\s+/).filter(Boolean);
+        const chunks = [];
+        let chunk = "";
+        for (const word of words) {
+          const next = chunk ? chunk + " " + word : word;
+          if (next.length > 195 && chunk) {
+            chunks.push(chunk);
+            chunk = word;
+          } else chunk = next;
+        }
+        if (chunk) chunks.push(chunk);
+        return chunks;
+      }
+      async function speakWithZahra(value) {
+        const runId = ++speechRunId;
+        const chunks = splitSpeechText(value);
+        setPresence("speaking");
+        for (const chunk of chunks) {
+          if (runId !== speechRunId) return false;
+          const response = await fetch("/api/speech", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: chunk })
+          });
+          if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.error || "Zahra's natural voice is unavailable.");
+          }
+          const audioUrl = URL.createObjectURL(await response.blob());
+          const audio = new Audio(audioUrl);
+          activeSpeechAudio = audio;
+          try {
+            await new Promise((resolve, reject) => {
+              audio.onended = resolve;
+              audio.onerror = () => reject(new Error("Zahra's voice could not be played."));
+              audio.play().catch(reject);
+            });
+          } finally {
+            URL.revokeObjectURL(audioUrl);
+            if (activeSpeechAudio === audio) activeSpeechAudio = null;
+          }
+        }
+        if (runId === speechRunId) setPresence("idle");
+        return runId === speechRunId;
+      }
+      function stopNaturalSpeech() {
+        speechRunId += 1;
+        if (activeSpeechAudio) {
+          activeSpeechAudio.pause();
+          activeSpeechAudio = null;
+        }
       }
 
       const sendButton = form.querySelector(".send");
@@ -802,28 +856,18 @@
           lastReply = data.reply;
           saveConversation();
           chatStatus.textContent = data.provider === "local" ? "local AI ready" : "cloud AI ready";
-          if (voiceActive && "speechSynthesis" in window) {
+          if (voiceActive) {
             voiceBusy = true;
             try { recognition?.stop(); } catch {}
-            const spokenReply = new SpeechSynthesisUtterance(cleanForSpeech(data.reply));
-            spokenReply.lang = "en-GB";
-            spokenReply.rate = 0.96;
-            spokenReply.pitch = 1.02;
-            spokenReply.onstart = () => setPresence("speaking");
-            spokenReply.onend = () => {
-              if (voiceActive) {
-                voiceBusy = false;
-                startListeningAgain();
-              } else setPresence("idle");
-            };
-            spokenReply.onerror = () => {
-              if (voiceActive) {
-                voiceBusy = false;
-                startListeningAgain();
-              } else setPresence("idle");
-            };
-            window.speechSynthesis.cancel();
-            window.speechSynthesis.speak(spokenReply);
+            try {
+              await speakWithZahra(data.reply);
+            } catch (speechError) {
+              chatStatus.textContent = speechError.message;
+            }
+            if (voiceActive) {
+              voiceBusy = false;
+              startListeningAgain();
+            } else setPresence("idle");
           } else setPresence("idle");
         } catch (error) {
           typing.remove();

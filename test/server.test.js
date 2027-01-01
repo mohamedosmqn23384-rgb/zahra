@@ -17,6 +17,11 @@ async function availablePort() {
 test("serves the site, validates messages, and forwards chat to OpenAI-compatible APIs", async (t) => {
   let upstreamRequest;
   const upstream = http.createServer(async (request, response) => {
+    if (request.method === "GET" && request.url === "/v1/models") {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ data: [{ id: "test-model" }] }));
+      return;
+    }
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     upstreamRequest = {
@@ -64,6 +69,14 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
     }
   }
   assert.equal(ready, true, "server should start and expose its health endpoint");
+
+  const status = await fetch(`${baseUrl}/api/status`);
+  assert.equal(status.status, 200);
+  assert.deepEqual(await status.json(), {
+    app: "online",
+    ai: "ready",
+    provider: "cloud_ready"
+  });
 
   const page = await fetch(baseUrl);
   assert.equal(page.status, 200);

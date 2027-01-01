@@ -197,7 +197,7 @@ async function ollamaStatus() {
 
 const publicPlans = [
   { id: "free", name: "Zahra Free", price_gbp_month: 0, status: "available", checkout: false },
-  { id: "extra", name: "Zahra Extra", price_gbp_month: 4.99, status: stripePaymentsReady ? "available" : "planned", checkout: stripePaymentsReady },
+  { id: "extra", name: "Zahra Extra", price_gbp_month: 14.99, status: stripePaymentsReady ? "available" : "planned", checkout: stripePaymentsReady },
   { id: "family", name: "Zahra Family", price_gbp_month: 8.99, status: "planned", checkout: false },
   { id: "business", name: "Zahra Business", price_gbp_month: null, status: "in_development", checkout: false }
 ];
@@ -400,8 +400,8 @@ app.post("/api/create-checkout-session", async (request, response) => {
       return response.status(403).json({ error: "Please verify your email address before subscribing." });
     }
     const price = await stripeApi(`prices/${encodeURIComponent(stripePriceExtraId)}`, null, "GET");
-    if (!price.active || price.currency !== "gbp" || price.unit_amount !== 499 || price.recurring?.interval !== "month") {
-      return response.status(503).json({ error: "The Zahra Extra price is not configured as £4.99 per month." });
+    if (!price.active || price.currency !== "gbp" || price.unit_amount !== 1499 || price.recurring?.interval !== "month") {
+      return response.status(503).json({ error: "The Zahra Extra price is not configured as £14.99 per month." });
     }
     const session = await stripeApi("checkout/sessions", {
       mode: "subscription",

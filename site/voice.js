@@ -169,8 +169,12 @@
         return;
       }
       if (!waitingForReply) {
-        clearTimeout(restartTimer);
-        restartTimer = setTimeout(startRecognition, 350);
+        // Do not rapidly restart Android/browser speech recognition after a
+        // no-speech end: repeated start/stop cycles can produce repeated beeps.
+        // Pause cleanly and let the visitor restart hands-free deliberately.
+        auto.checked = false;
+        endVoiceSession(false);
+        if (status) status.textContent = "Microphone paused by your browser. Tap Start hands-free to listen again.";
       }
     };
     try {

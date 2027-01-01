@@ -480,6 +480,7 @@
 
       <style>
       /* Voice conversation controls */
+      .voice-language-label{align-self:center;color:#8e4934;font-size:11px;font-weight:650}.voice-tools select{min-height:36px;max-width:190px;padding:7px 10px;border:1px solid #edc8b3;border-radius:999px;color:#7f422f;background:#fffaf6;font-size:11px}.voice-language-note{flex-basis:100%;color:#897a70;font-size:10px;line-height:1.5}.voice-tools{flex-wrap:wrap}
       .talk-button { min-width:145px; }
       .chat[data-state="listening"] .talk-button { background:#c85b39; color:white; }
       @media(max-width:760px) { .talk-button { min-width:0; } }
@@ -774,7 +775,7 @@
             <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
               <div class="message"><span class="message-label">Zahra</span>Hi, I’m Zahra. What would you like help with today?</div>
             </div>
-            <div class="voice-tools"><button id="deaf-mode-toggle" type="button" aria-pressed="false">👁 Deaf-friendly mode: off</button><button id="voice-output" type="button">Read last reply aloud</button><button id="clear-chat" type="button">New conversation</button></div>
+            <div class="voice-tools"><label for="voice-language" class="voice-language-label">Voice language</label><select id="voice-language" aria-label="Choose the language for voice input and spoken replies"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="so-SO">Somali</option><option value="ar-SA">Arabic</option><option value="sw-KE">Swahili</option><option value="fr-FR">French</option><option value="es-ES">Spanish</option><option value="pt-PT">Portuguese</option><option value="de-DE">German</option><option value="it-IT">Italian</option><option value="tr-TR">Turkish</option><option value="ur-PK">Urdu</option><option value="hi-IN">Hindi</option><option value="bn-BD">Bengali</option><option value="zh-CN">Chinese (Mandarin)</option><option value="ja-JP">Japanese</option></select><button id="deaf-mode-toggle" type="button" aria-pressed="false">👁 Deaf-friendly mode: off</button><button id="voice-output" type="button">Read last reply aloud</button><button id="clear-chat" type="button">New conversation</button><span class="voice-language-note">Voice recognition and voices depend on your browser and device. Zahra can still receive typed messages in other languages.</span></div>
             <p id="visual-update" class="visual-update" role="status" aria-live="polite" hidden></p>
             <details class="memory-panel">
               <summary>Notes Zahra can remember on this device</summary>
@@ -1019,6 +1020,25 @@
         } catch { memoryStatus.textContent = "Could not save notes in this browser."; }
       });
       let lastReply = [...conversation].reverse().find((item) => item.role === "assistant")?.content || "";
+      const voiceLanguageSelect = document.querySelector("#voice-language");
+      const voiceLanguageKey = "zahra-voice-language-v1";
+      let selectedVoiceLanguage = "en-GB";
+      try {
+        const storedVoiceLanguage = localStorage.getItem(voiceLanguageKey);
+        if (storedVoiceLanguage && [...voiceLanguageSelect.options].some((option) => option.value === storedVoiceLanguage)) selectedVoiceLanguage = storedVoiceLanguage;
+      } catch {}
+      voiceLanguageSelect.value = selectedVoiceLanguage;
+      voiceLanguageSelect.addEventListener("change", () => {
+        selectedVoiceLanguage = voiceLanguageSelect.value;
+        try { localStorage.setItem(voiceLanguageKey, selectedVoiceLanguage); } catch {}
+        if (voiceActive && recognition) {
+          try { recognition.stop(); } catch {}
+          recognitionRunning = false;
+          clearTimeout(restartVoiceTimer);
+          restartVoiceTimer = setTimeout(startListeningAgain, 250);
+        }
+        chatStatus.textContent = "Voice language: " + voiceLanguageSelect.selectedOptions[0].textContent;
+      });
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       function updateVoiceButton() {
         voiceInput.textContent = voiceActive ? "■ Stop conversation" : "🎙 Start conversation";
@@ -1029,7 +1049,7 @@
         clearTimeout(restartVoiceTimer);
         try {
           recognition = new Recognition();
-          recognition.lang = "en-GB";
+          recognition.lang = selectedVoiceLanguage;
           recognition.continuous = true;
           recognition.interimResults = false;
           recognition.maxAlternatives = 1;
@@ -1226,9 +1246,10 @@
           const utterance = new SpeechSynthesisUtterance(cleanForSpeech(value));
           activeSpeechUtterance = utterance;
           const voices = window.speechSynthesis.getVoices();
-          const preferred = voices.find((voice) => /en-GB/i.test(voice.lang) && /female|serena|kate|samantha|google uk english/i.test(voice.name))
-            || voices.find((voice) => /en-GB/i.test(voice.lang))
-            || voices.find((voice) => /^en/i.test(voice.lang));
+          const languagePrefix = selectedVoiceLanguage.split("-")[0].toLowerCase();
+          const preferred = voices.find((voice) => voice.lang?.toLowerCase() === selectedVoiceLanguage.toLowerCase())
+            || voices.find((voice) => voice.lang?.toLowerCase().startsWith(languagePrefix + "-"))
+            || voices.find((voice) => voice.lang?.toLowerCase().startsWith(languagePrefix));
           if (preferred) utterance.voice = preferred;
           utterance.rate = 0.92;
           utterance.pitch = 1.02;

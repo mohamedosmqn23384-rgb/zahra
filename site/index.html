@@ -831,7 +831,7 @@
         <p class="plans-intro">Create your free Zahra account to get started. Optional membership is planned at £14.99 per month, with secure checkout being completed before any payment is taken.</p>
         <div class="plans-grid">
           <article class="plan"><h3>Zahra Free</h3><p class="plan-price">£0 <small>always free</small></p><p>Start chatting and discover the essentials.</p><ul><li>Basic AI conversations</li><li>Core learning and writing</li><li>Essential accessibility features</li></ul><span class="plan-status">Available now · subject to service limits</span></article>
-          <article class="plan"><h3>Zahra Extra</h3><p class="plan-price">£14.99 <small>/ month</small></p><p>For people who want more room to explore.</p><ul><li>Higher usage limits</li><li>Advanced tools as released</li><li>More personalisation options</li></ul><span class="plan-status" id="extra-plan-status">Membership checkout being connected securely</span><button id="extra-signup-button" class="button" type="button" style="margin-top:14px">Create an account</button><button id="extra-checkout-button" class="button" type="button" hidden style="margin-top:14px">Subscribe securely</button></article>
+          <article class="plan"><h3>Zahra Extra</h3><p class="plan-price">£14.99 <small>/ month</small></p><p>For people who want more room to explore. Create a free account first; paid membership opens only when secure checkout is ready.</p><ul><li>Higher usage limits</li><li>Advanced tools as released</li><li>More personalisation options</li></ul><span class="plan-status" id="extra-plan-status" role="status" aria-live="polite">Checking secure subscription availability…</span><button id="extra-signup-button" class="button" type="button" style="margin-top:14px">Create free account</button><button id="extra-checkout-button" class="button" type="button" hidden style="margin-top:14px">Subscribe securely</button></article>
           <article class="plan"><h3>Zahra Family</h3><p class="plan-price">£8.99 <small>/ month proposed</small></p><p>One membership concept for a household.</p><ul><li>Separate family profiles</li><li>Shared learning options</li><li>Family-friendly controls, when ready</li></ul><span class="plan-status">Planned · not available to buy</span></article>
           <article class="plan"><h3>Zahra Business</h3><p class="plan-price">Let's talk</p><p>For organisations exploring useful AI support.</p><ul><li>Business and education use cases</li><li>Team options to be developed</li><li>Privacy and admin controls</li></ul><span class="plan-status">In development</span></article>
         </div>
@@ -849,9 +849,9 @@
             <span class="download-z">Z</span>
             <div>
               <strong>Zahra AI</strong>
-              <p>Quick access from your home screen</p>
-              <button class="button" id="install-zahra" type="button">Add Zahra to my phone</button>
-              <p class="install-help" id="install-help">On Android, open your browser menu and choose “Add to Home screen” or “Install app”. On iPhone, tap Share, then “Add to Home Screen”.</p>
+              <p>Install Zahra on your home screen where your browser supports it.</p>
+              <button class="button" id="install-zahra" type="button">Show install steps</button>
+              <p class="install-help" id="install-help" role="status" aria-live="polite">Tap “Show install steps” for instructions for your phone. This adds the website to your home screen; it is not yet a Google Play download.</p>
             </div>
           </div>
         </div>
@@ -938,6 +938,7 @@
           return;
         }
         const ua = navigator.userAgent || "";
+        if (installHelp) installHelp.scrollIntoView({ behavior: "smooth", block: "center" });
         if (/SamsungBrowser/i.test(ua)) {
           installHelp.textContent = "On Samsung Internet: tap the Menu button (☰) at the bottom, choose “Add page to”, then “Home screen”, and confirm “Add”.";
         } else if (/Android/i.test(ua)) {
@@ -951,11 +952,12 @@
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
         zahraInstallPrompt = event;
-        if (installHelp) installHelp.textContent = "Your phone can install Zahra directly. Tap the button above and confirm the installation.";
+        if (installButton) installButton.textContent = "Install Zahra";
+        if (installHelp) installHelp.textContent = "Your browser can install Zahra directly. Tap “Install Zahra” and confirm.";
       });
       window.addEventListener("appinstalled", () => {
         if (installHelp) installHelp.textContent = "Zahra has been added. Look for her icon on your home screen.";
-        if (installButton) installButton.textContent = "Zahra added";
+        if (installButton) { installButton.textContent = "Zahra added"; installButton.disabled = true; }
       });
       if ("serviceWorker" in navigator && location.protocol === "https:") {
         window.addEventListener("load", () => {
@@ -1658,6 +1660,18 @@
       function openSignup() { setAccountMode("signup"); openAccount(); }
       signupOpenButton?.addEventListener("click", openSignup);
       extraSignupButton?.addEventListener("click", openSignup);
+      (async () => {
+        if (!extraPlanStatus) return;
+        try {
+          const response = await fetch("https://zahra-ai-live.onrender.com/api/billing-status", { cache: "no-store" });
+          const billing = await response.json();
+          extraPlanStatus.textContent = response.ok && billing.checkout_enabled
+            ? "Available · secure Stripe checkout"
+            : "Not open yet · we're finishing secure setup. No payment can be taken.";
+        } catch {
+          extraPlanStatus.textContent = "Subscription status unavailable right now. No payment can be taken.";
+        }
+      })();
       async function refreshTestCheckoutButton(session, emailVerified) {
         if (!extraCheckoutButton) return;
         extraCheckoutButton.hidden = true;
@@ -1672,7 +1686,7 @@
       extraCheckoutButton?.addEventListener("click", async () => {
         if (!currentSession?.access_token) { openAccount(); return; }
         extraCheckoutButton.disabled = true;
-        extraCheckoutButton.textContent = "Opening secure test checkout…";
+        extraCheckoutButton.textContent = "Opening secure checkout…";
         try {
           const response = await fetch("https://zahra-ai-live.onrender.com/api/create-checkout-session", {
             method: "POST",

@@ -336,7 +336,27 @@
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       }
-    </style>
+    
+/* Zahra accessibility controls: user-controlled, persistent and keyboard reachable */
+.skip-to-content{position:fixed;z-index:10000;top:8px;left:8px;padding:12px 16px;background:#fff;color:#111;border:3px solid #111;border-radius:8px;transform:translateY(-160%);font-weight:800}
+.skip-to-content:focus{transform:translateY(0)}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #ffbf47!important;outline-offset:3px!important}
+.zahra-access-panel{position:relative;z-index:30;margin:12px auto;padding:12px;border:2px solid #7a3b25;border-radius:14px;background:#fff;color:#211d19;max-width:1120px}
+.zahra-access-panel h2{font:700 1rem/1.4 system-ui;margin:0 0 8px;color:inherit}
+.zahra-access-controls{display:flex;flex-wrap:wrap;gap:8px}
+.zahra-access-controls button{min-height:42px;padding:8px 12px;border:2px solid #514238;border-radius:9px;background:#fff;color:#211d19;font:600 .9rem system-ui;cursor:pointer}
+.zahra-access-panel p{margin:8px 0 0;font-size:.85rem;line-height:1.5}
+html.zahra-large-text{font-size:118%}
+html.zahra-larger-text{font-size:135%}
+html.zahra-high-contrast{filter:contrast(1.35)}
+html.zahra-high-contrast body{background:#fff!important;color:#000!important}
+html.zahra-high-contrast a{color:#003b9b!important;text-decoration:underline!important}
+html.zahra-dyslexia-font body,html.zahra-dyslexia-font button,html.zahra-dyslexia-font input{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.025em;line-height:1.75}
+html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(forced-colors:active){button,a,input,select,textarea{forced-color-adjust:auto;border:1px solid ButtonText}}
+
+</style>
   
     <style>
       /* Bright, open visual refresh: keep every chat element in its own space. */
@@ -743,7 +763,7 @@
                   <optgroup label="First pilot — not live yet"><option value="British Sign Language (BSL)">British Sign Language (BSL)</option></optgroup>
                   <optgroup label="Planned — not supported yet"><option value="American Sign Language (ASL)">American Sign Language (ASL) · planned</option><option value="Kenyan Sign Language (KSL)">Kenyan Sign Language (KSL) · planned</option><option value="Somali Sign Language">Somali Sign Language · planned</option><option value="International Sign">International Sign · planned</option><option value="Another sign language">Another sign language / not listed · planned</option></optgroup>
                 </select>
-                <p class="sign-language-status">BSL is the first language we are preparing. Choosing a language here does not activate translation yet; camera recognition and signing replies are still being built.</p>
+                <p class="sign-language-status">Sign-language translation is not available yet. The camera currently shows a private preview only; Zahra cannot recognise signs or reply in sign language. Please use typing or voice input for now. We will only mark BSL as available after real translation has been built and checked with BSL users.</p>
                 <div class="sign-camera-actions">
                   <button class="sign-camera-start" id="sign-camera-start" type="button">Turn camera on</button>
                   <button id="sign-camera-flip" type="button" disabled>Switch camera</button>
@@ -1804,5 +1824,23 @@
       }
     </script>
   <footer style="padding:22px 24px;text-align:center;color:#777;font:12px sans-serif"><a href="./advertising.html">Advertising</a> · <a href="./privacy.html">Privacy</a> · <a href="mailto:mohamedosmqn23384@gmail.com">Contact Zahra</a></footer>
+
+<script>
+(() => {
+ const root=document.documentElement;
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem("zahra-accessibility")||"{}")}catch{return {}}})();
+ const settings={largeText:!!saved.largeText,largerText:!!saved.largerText,contrast:!!saved.contrast,dyslexia:!!saved.dyslexia,reducedMotion:!!saved.reducedMotion};
+ const apply=()=>{root.classList.toggle("zahra-large-text",settings.largeText&&!settings.largerText);root.classList.toggle("zahra-larger-text",settings.largerText);root.classList.toggle("zahra-high-contrast",settings.contrast);root.classList.toggle("zahra-dyslexia-font",settings.dyslexia);root.classList.toggle("zahra-reduce-motion",settings.reducedMotion);try{localStorage.setItem("zahra-accessibility",JSON.stringify(settings))}catch{}};
+ apply();
+ const skip=document.createElement("a");skip.className="skip-to-content";skip.href="#main-content";skip.textContent="Skip to main content";document.body.prepend(skip);
+ const main=document.querySelector("main");if(main&&!main.id)main.id="main-content";
+ const panel=document.createElement("section");panel.className="zahra-access-panel";panel.setAttribute("aria-labelledby","zahra-access-title");
+ panel.innerHTML='<h2 id="zahra-access-title">Accessibility settings</h2><div class="zahra-access-controls"><button type="button" data-access="largeText" aria-pressed="false">Larger text</button><button type="button" data-access="largerText" aria-pressed="false">Extra-large text</button><button type="button" data-access="contrast" aria-pressed="false">High contrast</button><button type="button" data-access="dyslexia" aria-pressed="false">Clear reading font</button><button type="button" data-access="reducedMotion" aria-pressed="false">Reduce movement</button><button type="button" data-reset>Reset settings</button></div><p id="zahra-access-status" role="status" aria-live="polite">Settings are saved on this device. Your device screen reader can also read page content and controls.</p>';
+ const anchor=document.querySelector("main");if(anchor)anchor.before(panel);else document.body.prepend(panel);
+ const update=()=>panel.querySelectorAll("[data-access]").forEach(button=>{const on=!!settings[button.dataset.access];button.setAttribute("aria-pressed",String(on));});
+ panel.addEventListener("click",event=>{const button=event.target.closest("button");if(!button)return;if(button.hasAttribute("data-reset")){Object.keys(settings).forEach(key=>settings[key]=false);panel.querySelector("#zahra-access-status").textContent="Accessibility settings reset."; }else if(button.dataset.access){const key=button.dataset.access;settings[key]=!settings[key];if(key==="largeText"&&settings.largeText)settings.largerText=false;if(key==="largerText"&&settings.largerText)settings.largeText=false;panel.querySelector("#zahra-access-status").textContent=button.textContent+" "+(settings[key]?"on.":"off.");}apply();update();});
+ update();
+})();
+</script>
 </body>
 </html>

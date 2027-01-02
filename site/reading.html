@@ -20,6 +20,26 @@ section{scroll-margin-top:16px;margin:34px 0}.section-title{font:400 32px Georgi
 .story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}.story{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 28px #4b2c1608}.story h3{font:400 25px Georgia,serif;margin:0 0 4px}.level{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:800}.story p{color:#514b45}.story .story-text{white-space:normal}.actions{display:flex;gap:8px;flex-wrap:wrap}.button{border:0;border-radius:99px;padding:10px 15px;background:#302d29;color:#fff;font-weight:700;cursor:pointer}.button.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.exercise{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.exercise h3{margin-top:0}.question{padding:12px 0;border-top:1px solid var(--line)}label{display:block;margin:7px 0}.answer{padding:10px;border:1px solid var(--line);border-radius:9px;width:100%;max-width:360px;font:inherit}.feedback{min-height:25px;font-weight:700;color:var(--accent)}.foot{border-top:1px solid var(--line);padding:24px 0;margin-top:45px;color:var(--muted);font-size:13px}
 @media(max-width:560px){.hero{padding-top:30px}.story{padding:16px}.section-title{font-size:28px}}
 @media print{header,.tabs,.actions,.notice,.button,.foot{display:none!important}body{background:white}.story,.exercise{break-inside:avoid;box-shadow:none}}
+
+/* Zahra accessibility controls: user-controlled, persistent and keyboard reachable */
+.skip-to-content{position:fixed;z-index:10000;top:8px;left:8px;padding:12px 16px;background:#fff;color:#111;border:3px solid #111;border-radius:8px;transform:translateY(-160%);font-weight:800}
+.skip-to-content:focus{transform:translateY(0)}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #ffbf47!important;outline-offset:3px!important}
+.zahra-access-panel{position:relative;z-index:30;margin:12px auto;padding:12px;border:2px solid #7a3b25;border-radius:14px;background:#fff;color:#211d19;max-width:1120px}
+.zahra-access-panel h2{font:700 1rem/1.4 system-ui;margin:0 0 8px;color:inherit}
+.zahra-access-controls{display:flex;flex-wrap:wrap;gap:8px}
+.zahra-access-controls button{min-height:42px;padding:8px 12px;border:2px solid #514238;border-radius:9px;background:#fff;color:#211d19;font:600 .9rem system-ui;cursor:pointer}
+.zahra-access-panel p{margin:8px 0 0;font-size:.85rem;line-height:1.5}
+html.zahra-large-text{font-size:118%}
+html.zahra-larger-text{font-size:135%}
+html.zahra-high-contrast{filter:contrast(1.35)}
+html.zahra-high-contrast body{background:#fff!important;color:#000!important}
+html.zahra-high-contrast a{color:#003b9b!important;text-decoration:underline!important}
+html.zahra-dyslexia-font body,html.zahra-dyslexia-font button,html.zahra-dyslexia-font input{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.025em;line-height:1.75}
+html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(forced-colors:active){button,a,input,select,textarea{forced-color-adjust:auto;border:1px solid ButtonText}}
+
 </style>
 </head>
 <body>
@@ -52,5 +72,23 @@ function checkChoice(name,correct,output,good){const chosen=document.querySelect
 document.getElementById("check-english").addEventListener("click",()=>checkChoice("english","b","english-feedback","Excellent! A sentence begins with a capital letter and ends with punctuation."));
 document.getElementById("check-vocab").addEventListener("click",()=>checkChoice("vocab","huge","vocab-feedback","Correct! Enormous means very big."));
 document.getElementById("check-maths").addEventListener("click",()=>{const expected=[42,42,25,9];let score=0;expected.forEach((answer,i)=>{if(Number(document.getElementById(["math-one","math-two","math-three","math-four"][i]).value)===answer)score++;});document.getElementById("math-feedback").textContent="You got "+score+" out of 4. "+(score===4?"Brilliant work!": "Check the worked answers and try again.");});
+</script>
+
+<script>
+(() => {
+ const root=document.documentElement;
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem("zahra-accessibility")||"{}")}catch{return {}}})();
+ const settings={largeText:!!saved.largeText,largerText:!!saved.largerText,contrast:!!saved.contrast,dyslexia:!!saved.dyslexia,reducedMotion:!!saved.reducedMotion};
+ const apply=()=>{root.classList.toggle("zahra-large-text",settings.largeText&&!settings.largerText);root.classList.toggle("zahra-larger-text",settings.largerText);root.classList.toggle("zahra-high-contrast",settings.contrast);root.classList.toggle("zahra-dyslexia-font",settings.dyslexia);root.classList.toggle("zahra-reduce-motion",settings.reducedMotion);try{localStorage.setItem("zahra-accessibility",JSON.stringify(settings))}catch{}};
+ apply();
+ const skip=document.createElement("a");skip.className="skip-to-content";skip.href="#main-content";skip.textContent="Skip to main content";document.body.prepend(skip);
+ const main=document.querySelector("main");if(main&&!main.id)main.id="main-content";
+ const panel=document.createElement("section");panel.className="zahra-access-panel";panel.setAttribute("aria-labelledby","zahra-access-title");
+ panel.innerHTML='<h2 id="zahra-access-title">Accessibility settings</h2><div class="zahra-access-controls"><button type="button" data-access="largeText" aria-pressed="false">Larger text</button><button type="button" data-access="largerText" aria-pressed="false">Extra-large text</button><button type="button" data-access="contrast" aria-pressed="false">High contrast</button><button type="button" data-access="dyslexia" aria-pressed="false">Clear reading font</button><button type="button" data-access="reducedMotion" aria-pressed="false">Reduce movement</button><button type="button" data-reset>Reset settings</button></div><p id="zahra-access-status" role="status" aria-live="polite">Settings are saved on this device. Your device screen reader can also read page content and controls.</p>';
+ const anchor=document.querySelector("main");if(anchor)anchor.before(panel);else document.body.prepend(panel);
+ const update=()=>panel.querySelectorAll("[data-access]").forEach(button=>{const on=!!settings[button.dataset.access];button.setAttribute("aria-pressed",String(on));});
+ panel.addEventListener("click",event=>{const button=event.target.closest("button");if(!button)return;if(button.hasAttribute("data-reset")){Object.keys(settings).forEach(key=>settings[key]=false);panel.querySelector("#zahra-access-status").textContent="Accessibility settings reset."; }else if(button.dataset.access){const key=button.dataset.access;settings[key]=!settings[key];if(key==="largeText"&&settings.largeText)settings.largerText=false;if(key==="largerText"&&settings.largerText)settings.largeText=false;panel.querySelector("#zahra-access-status").textContent=button.textContent+" "+(settings[key]?"on.":"off.");}apply();update();});
+ update();
+})();
 </script>
 </body></html>

@@ -115,6 +115,9 @@ jobs:
           grep -qi 'reading room' /tmp/zahra-home.html
           curl --fail --silent --show-error https://zahra-ai-home.onrender.com/reading.html --output /tmp/zahra-reading.html
           grep -q 'The Seed That Would Not Give Up' /tmp/zahra-reading.html
+          curl --fail --silent --show-error https://zahra-ai-home.onrender.com/business.html --output /tmp/zahra-business.html
+          grep -q 'Zahra Business' /tmp/zahra-business.html
+          grep -q 'business-chat-form' /tmp/zahra-business.html
           curl --fail --silent --show-error https://zahra-ai-home.onrender.com/manifest.webmanifest --output /tmp/zahra-manifest.json
           node -e 'const m=require("/tmp/zahra-manifest.json");if(m.short_name!=="Zahra"||!m.icons?.length)process.exit(1);console.log("Website, reading room and install manifest are reachable.");'
           curl --fail --silent --show-error https://zahra-ai-home.onrender.com/sw.js --output /tmp/zahra-sw.js

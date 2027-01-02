@@ -26,7 +26,12 @@ const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const siteUrl = (process.env.SITE_URL || "https://zahra-ai-home.onrender.com").replace(/\/$/, "");
 const stripeMode = stripeSecretKey.startsWith("sk_live_") ? "live" : stripeSecretKey.startsWith("sk_test_") ? "test" : "closed";
-const stripePaymentsReady = stripeMode !== "closed" && Boolean(stripePriceExtraId) && Boolean(stripeWebhookSecret) && Boolean(supabaseServiceRoleKey);
+const stripeLiveCheckoutEnabled = process.env.STRIPE_LIVE_CHECKOUT_ENABLED === "true";
+const stripeTaxConfigurationConfirmed = process.env.STRIPE_TAX_CONFIGURATION_CONFIRMED === "true";
+const stripePaymentsConfigured = stripeMode !== "closed" && Boolean(stripePriceExtraId) && Boolean(stripeWebhookSecret) && Boolean(supabaseServiceRoleKey);
+// Live customer charges require an explicit owner-controlled launch switch AND verified tax setup.
+// Test-mode checkout remains available for end-to-end testing when all test secrets are configured.
+const stripePaymentsReady = stripePaymentsConfigured && (stripeMode !== "live" || (stripeLiveCheckoutEnabled && stripeTaxConfigurationConfirmed));
 const groqBrowserSearchEnabled = process.env.GROQ_BROWSER_SEARCH_ENABLED === "true" && Boolean(apiKey) && /api\.groq\.com/i.test(apiBase);
 
 function needsWebSearch(message) {

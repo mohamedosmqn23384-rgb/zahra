@@ -45,3 +45,11 @@ test("installable website manifest and service-worker shell assets exist", () =>
     assert.ok(fs.existsSync(path.join(site, asset.replace(/^\.\//, ""))), `missing offline shell asset: ${asset}`);
   }
 });
+
+test("voice controller parses and avoids rapid microphone retry loops", () => {
+  const voice = read("voice.js");
+  new vm.Script(voice, { filename: "voice.js" });
+  assert.match(voice, /The microphone could not start\. Tap Start hands-free to try again\./);
+  assert.doesNotMatch(voice, /setTimeout\(startRecognition,\s*900\)/);
+  assert.doesNotMatch(voice, /zahra-mic-pulse/);
+});

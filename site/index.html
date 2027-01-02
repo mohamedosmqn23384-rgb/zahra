@@ -726,6 +726,28 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
       @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
     </style>
 
+
+<style>
+/* Zahra Business preview: planned services only, no live transactions. */
+.business-section{padding:88px 0 96px;border-top:1px solid var(--line)}
+.business-intro{display:flex;justify-content:space-between;align-items:end;gap:32px;margin:20px 0 32px}
+.business-intro h2{max-width:560px}
+.business-intro p{max-width:390px;margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+.business-status{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #e7cdbd;border-radius:999px;color:#985238;background:#fff8f1;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.business-grid,.business-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.business-card,.business-plan{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.business-symbol{width:42px;height:42px;display:grid;place-items:center;margin-bottom:20px;border-radius:12px;color:var(--orange-dark);background:#fbe9df;font-size:19px}
+.business-card h3,.business-plan h3{margin:0 0 8px;font:400 24px var(--serif);letter-spacing:-.03em}
+.business-card p,.business-plan p{margin:0;color:var(--muted);font-size:12px;line-height:1.75}
+.business-card ul{margin:15px 0 0;padding-left:18px;color:#494642;font-size:12px;line-height:1.9}
+.business-plans{margin-top:24px}
+.business-plan h3{font-size:21px}
+.business-price{margin:0 0 12px!important;color:var(--ink)!important;font:400 32px var(--serif)!important;letter-spacing:-.04em}
+.business-price small{color:var(--muted);font:12px var(--sans);letter-spacing:0}
+.business-footnote{margin:18px 0 0;color:var(--muted);font-size:10px;line-height:1.7}
+@media(max-width:760px){.business-section{padding:62px 0 70px}.business-intro{display:block}.business-intro p{margin-top:14px}.business-grid,.business-plans{grid-template-columns:1fr}.business-card,.business-plan{padding:20px}}
+</style>
+
 </head>
   <body>
     <header class="shell topbar">
@@ -733,6 +755,7 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
       <nav class="nav" aria-label="Main navigation">
         <a href="#about">The idea</a>
         <a href="#experience">Try Zahra</a>
+        <a href="#zahra-business">For businesses</a>
         <a href="#plans">Plans</a>
         <a href="/reading.html">Reading room</a>
         <button class="nav-cta" id="account-open" type="button">Sign in</button>
@@ -973,6 +996,24 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
           </div>
         </div>
       </section>
+
+<section class="shell business-section" id="zahra-business" aria-labelledby="business-title">
+  <div class="business-status"><span class="tiny-dot" aria-hidden="true"></span>Coming soon · In development</div>
+  <div class="business-intro"><h2 id="business-title">A little more time for the work you love.</h2><p>Meet Zahra Business: a planned AI assistant for independent shops, restaurants, salons and local businesses. Help customers get answers while you focus on running your business.</p></div>
+  <div class="business-grid">
+    <article class="business-card"><div class="business-symbol" aria-hidden="true">⌂</div><h3>For shops</h3><p>A helpful online shop assistant for customers browsing at any hour.</p><ul><li>Product and price questions</li><li>Opening hours and store information</li><li>Delivery and returns FAQs</li><li>Product discovery with connected stock data</li></ul></article>
+    <article class="business-card"><div class="business-symbol" aria-hidden="true">♨</div><h3>For restaurants</h3><p>A friendly first point of contact for diners and takeaway customers.</p><ul><li>Menu and opening-hours questions</li><li>Booking enquiries through a connected system</li><li>Takeaway and order FAQs</li><li>Ingredient and allergen information from verified menus</li></ul></article>
+    <article class="business-card"><div class="business-symbol" aria-hidden="true">✂</div><h3>For salons</h3><p>Make it easier for clients to find services and request appointments.</p><ul><li>Service and price information</li><li>Appointment enquiries through a connected calendar</li><li>Reminder and follow-up options</li><li>Cancellation and rescheduling guidance</li></ul></article>
+  </div>
+  <div class="business-intro" style="margin-top:52px;margin-bottom:20px"><h2 style="font-size:clamp(29px,3.5vw,39px)">Simple plans for growing businesses.</h2><p>These are proposed monthly prices for the planned service, not live subscriptions. Features and usage limits will be confirmed before launch.</p></div>
+  <div class="business-plans" aria-label="Proposed Zahra Business plans">
+    <article class="business-plan"><h3>Starter</h3><p class="business-price">£14.99 <small>/ month</small></p><p>Planned website assistant, business FAQs and multilingual customer enquiries.</p></article>
+    <article class="business-plan"><h3>Professional</h3><p class="business-price">£29.99 <small>/ month</small></p><p>Starter features plus planned booking integrations, customer follow-ups and marketing help.</p></article>
+    <article class="business-plan"><h3>Business Plus</h3><p class="business-price">£49.99 <small>/ month</small></p><p>Professional features plus planned voice-receptionist integrations, team access and reporting.</p></article>
+  </div>
+  <p class="business-footnote">Zahra Business is not yet available to purchase. Reservations, orders, payments, calendar connections and phone answering are not activated by this preview. Availability and accuracy will depend on the business systems connected and tested at launch.</p>
+</section>
+
     </main>
 
     <footer class="shell footer">

@@ -449,7 +449,9 @@ app.post("/api/create-portal-session", async (request, response) => {
 });
 
 app.post("/api/stripe/webhook", async (request, response) => {
-  if (!stripePaymentsReady) return response.sendStatus(503);
+  // Webhooks must remain available for signature verification and membership sync
+  // even while customer checkout is deliberately held behind launch safeguards.
+  if (!stripePaymentsConfigured) return response.sendStatus(503);
   if (!verifyStripeWebhook(request.body, request.get("stripe-signature"))) {
     return response.status(400).send("Invalid Stripe signature.");
   }

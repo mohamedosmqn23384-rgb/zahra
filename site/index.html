@@ -1980,6 +1980,7 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
         resetButton.hidden = true;
         verifyAccountSession(session);
       }
+      if (new URLSearchParams(location.search).get("signup") === "1" && !session) openSignup();
     </script>
   
 

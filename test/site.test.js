@@ -12,6 +12,7 @@ test("reading room is linked from the homepage and sitemap", () => {
   const sitemap = read("sitemap.xml");
   assert.match(home, /href=["']\/reading\.html["']/);
   assert.match(sitemap, /https:\/\/zahra-ai-home\.onrender\.com\/reading\.html/);
+  assert.match(sitemap, /https:\/\/zahra-ai-home\.onrender\.com\/business\.html/);
 });
 
 test("reading room includes original stories, read-aloud and learning exercises", () => {

@@ -44,7 +44,7 @@ npm start
 
 The live frontend uses Supabase Auth for email/password registration, sign-in, email confirmation, and password recovery. The public publishable key is intentionally used in the browser; database access is protected by Row Level Security. The backend verifies signed-in sessions against Supabase Auth.
 
-The production database schema is tracked in `supabase/migrations/`. Customer registration should not be advertised as fully production-ready until a custom SMTP provider is configured in Supabase Authentication settings and the live email-confirmation and password-reset flows have been tested. Supabase's default email sender is restricted and intended for development.
+The production database schema is tracked in `supabase/migrations/`. A custom SMTP provider is configured in Supabase Authentication settings, and the site operator has confirmed that email delivery works. Before public launch, complete an end-to-end test of account registration, email confirmation, sign-in, and password recovery with a real test account. Supabase's default email sender is restricted and intended for development.
 
 Paid memberships remain closed until Stripe Checkout, signature-verified webhooks, and server-side entitlements are connected and tested in Stripe Test mode. Never put Stripe secret keys or Supabase service-role keys in browser code, Git, or chat.
 

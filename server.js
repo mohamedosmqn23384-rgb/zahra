@@ -407,6 +407,7 @@ app.post("/api/create-checkout-session", async (request, response) => {
       mode: "subscription",
       "line_items[0][price]": stripePriceExtraId,
       "line_items[0][quantity]": "1",
+      "automatic_tax[enabled]": "true",
       customer_email: user.email,
       client_reference_id: user.id,
       "metadata[user_id]": user.id,

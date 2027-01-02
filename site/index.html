@@ -1056,6 +1056,7 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
         <div class="account-secondary">
           <button id="account-switch" type="button">Create a free account</button>
           <button id="account-reset" type="button">Forgot password?</button>
+          <button id="account-resend" type="button" hidden>Resend confirmation email</button>
           <button id="account-signout" type="button" hidden>Sign out</button>
         </div>
         <p id="account-message" role="status" aria-live="polite"></p>
@@ -1811,6 +1812,7 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
       const submitButton = document.querySelector("#account-submit");
       const switchButton = document.querySelector("#account-switch");
       const resetButton = document.querySelector("#account-reset");
+      const resendButton = document.querySelector("#account-resend");
       const signoutButton = document.querySelector("#account-signout");
       const accountMessage = document.querySelector("#account-message");
       const accountTitle = document.querySelector("#account-title");
@@ -1891,6 +1893,7 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
         submitButton.textContent = recovery ? "Save new password" : mode === "signup" ? "Create account" : "Sign in";
         switchButton.hidden = recovery || Boolean(currentSession);
         resetButton.hidden = recovery || mode === "signup" || Boolean(currentSession);
+        if (resendButton) resendButton.hidden = recovery || mode !== "signin" || Boolean(currentSession);
         passwordField.autocomplete = recovery || mode === "signup" ? "new-password" : "current-password";
         showAccountMessage("");
       }
@@ -1909,6 +1912,27 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
       overlay?.addEventListener("click", event => { if (event.target === overlay) closeAccount(); });
       document.addEventListener("keydown", event => { if (event.key === "Escape" && !overlay.hidden) closeAccount(); });
       switchButton?.addEventListener("click", () => setAccountMode(accountMode === "signup" ? "signin" : "signup"));
+      resendButton?.addEventListener("click", async () => {
+        const email = emailField.value.trim();
+        if (!email) { showAccountMessage("Enter your email address first."); emailField.focus(); return; }
+        resendButton.disabled = true;
+        resendButton.textContent = "Sending…";
+        try {
+          const { error } = await supabase.auth.resend({
+            type: "signup",
+            email,
+            options: { emailRedirectTo: "https://zahra-ai-home.onrender.com/" }
+          });
+          showAccountMessage(error
+            ? error.message
+            : "If this account is waiting for confirmation, a fresh email has been requested. Check your inbox and junk folder.");
+        } catch {
+          showAccountMessage("We couldn't request another email just now. Please wait a little and try again.");
+        } finally {
+          resendButton.disabled = false;
+          resendButton.textContent = "Resend confirmation email";
+        }
+      });
       resetButton?.addEventListener("click", async () => {
         const email = emailField.value.trim();
         if (!email) { showAccountMessage("Enter your email address first."); emailField.focus(); return; }

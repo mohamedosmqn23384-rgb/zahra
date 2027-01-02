@@ -34,6 +34,24 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
       }));
       return;
     }
+    if (request.method === "GET" && request.url.startsWith("/rest/v1/businesses?")) {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify([{
+        id: "00000000-0000-4000-8000-000000000002",
+        name: "Test Hair Studio",
+        category: "salon",
+        description: "Friendly local hair salon.",
+        public_email: "hello@example.com",
+        public_phone: "02000000000",
+        address: "London"
+      }]));
+      return;
+    }
+    if (request.method === "GET" && request.url.startsWith("/rest/v1/business_services?")) {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify([{ name: "Wash and cut", description: "Wash, cut and finish", duration_minutes: 45, price_gbp: 35 }]));
+      return;
+    }
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     upstreamRequest = {
@@ -143,6 +161,17 @@ test("serves the site, validates messages, and forwards chat to OpenAI-compatibl
   });
   assert.equal(currentQuestion.status, 200, "chat should remain available when live search is not configured");
   assert.match(upstreamRequest.body.messages[0].content, /LIVE WEB SEARCH IS NOT CONFIGURED/);
+
+  const businessChat = await fetch(`${baseUrl}/api/business-chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug: "test-hair-studio", messages: [{ role: "user", content: "How much is a wash and cut?" }] })
+  });
+  assert.equal(businessChat.status, 200);
+  assert.deepEqual(await businessChat.json(), { reply: "Try one focused task at a time." });
+  assert.match(upstreamRequest.body.messages[0].content, /Test Hair Studio/);
+  assert.match(upstreamRequest.body.messages[0].content, /Wash and cut/);
+  assert.match(upstreamRequest.body.messages[0].content, /Do not invent opening hours/);
 });
 
 test("homepage inline JavaScript parses without syntax errors", () => {

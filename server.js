@@ -345,7 +345,7 @@ function verifyStripeWebhook(rawBody, signatureHeader) {
   const parts = signatureHeader.split(",").map((part) => part.split("="));
   const timestamp = parts.find(([key]) => key === "t")?.[1];
   const signatures = parts.filter(([key]) => key === "v1").map(([, value]) => value);
-  if (!timestamp || !/^\\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  if (!timestamp || !/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
   const expected = crypto.createHmac("sha256", stripeWebhookSecret).update(timestamp + ".").update(rawBody).digest("hex");
   return signatures.some((signature) => {
     if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
@@ -451,6 +451,8 @@ app.post("/api/stripe/webhook", async (request, response) => {
   try { event = JSON.parse(request.body.toString("utf8")); }
   catch { return response.status(400).send("Invalid event body."); }
   try {
+    const priorEvents = await supabaseAdmin(`payment_webhook_events?select=provider_event_id&provider_event_id=eq.${encodeURIComponent(event.id)}&limit=1`, { method: "GET" });
+    if (priorEvents?.length) return response.json({ received: true, duplicate: true });
     if (event.type === "checkout.session.completed") {
       const session = event.data.object;
       if (session.mode === "subscription" && session.subscription && session.client_reference_id) {

@@ -30,6 +30,15 @@ test("reading room includes original stories, read-aloud and learning exercises"
   for (const script of scripts) new vm.Script(script[1]);
 });
 
+test("Google advertising scripts stay disabled until consent setup is verified", () => {
+  const pages = ["index.html", "privacy.html", "advertising.html", "partners.html", "guides.html", "reading.html"];
+  for (const page of pages) {
+    const html = read(page);
+    assert.doesNotMatch(html, /<script[^>]+src=["\']https:\/\/pagead\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i, `advertising loader must stay disabled on ${page} until consent setup is verified`);
+  }
+  assert.match(read("advertising.html"), /Advertising is temporarily paused/i);
+});
+
 test("privacy notice explains Zahra Business customer data", () => {
   const privacy = read("privacy.html");
   assert.match(privacy, /Zahra Business profiles and customer requests/);

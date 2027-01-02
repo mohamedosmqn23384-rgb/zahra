@@ -29,6 +29,12 @@ test("reading room includes original stories, read-aloud and learning exercises"
   for (const script of scripts) new vm.Script(script[1]);
 });
 
+test("Stripe webhook timestamp validation uses decimal digits and ignores processed duplicate events", () => {
+  const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
+  assert.ok(server.includes("!/^\\\\d+$/.test(timestamp)"), "webhook timestamp must be checked as decimal digits");
+  assert.match(server, /priorEvents\?\.length\) return response\.json\(\{ received: true, duplicate: true \}\)/);
+});
+
 test("installable website manifest and service-worker shell assets exist", () => {
   const home = read("index.html");
   const manifest = JSON.parse(read("manifest.webmanifest"));

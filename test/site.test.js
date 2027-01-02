@@ -29,6 +29,19 @@ test("reading room includes original stories, read-aloud and learning exercises"
   for (const script of scripts) new vm.Script(script[1]);
 });
 
+test("Zahra Business page includes owner and customer workflows with parseable module JavaScript", () => {
+  const html = read("business.html");
+  for (const id of ["business-form", "service-form", "request-list", "business-chat-form", "booking-form", "enquiry-form"]) {
+    assert.ok(html.includes(id), `missing business workflow: ${id}`);
+  }
+  assert.match(html, /request has been sent\. The business must confirm it/);
+  assert.match(html, /This is not confirmed until the owner replies/);
+  const module = html.match(/<script type="module">([\s\S]*?)<\/script>/i);
+  assert.ok(module, "business page should include its account-aware application module");
+  const source = module[1].replace(/^\s*import\s+\{[^}]+\}\s+from\s+["'][^"']+["'];\s*/m, "");
+  new vm.Script("async function __businessModuleSyntaxCheck(){\n" + source + "\n}", { filename: "business-page-module.js" });
+});
+
 test("Stripe webhook timestamp validation uses decimal digits and ignores processed duplicate events", () => {
   const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
   assert.ok(server.includes("!/^\\d+$/.test(timestamp)"), "webhook timestamp must be checked as decimal digits");

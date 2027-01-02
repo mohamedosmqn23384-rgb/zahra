@@ -44,6 +44,7 @@ test("Zahra Business page includes owner and customer workflows with parseable m
   }
   assert.match(html, /request has been sent\. The business must confirm it/);
   assert.match(html, /It is not confirmed until the owner replies/);
+  assert.match(html, /automatically checks for new requests about once a minute/);
   const module = html.match(/<script type="module">([\s\S]*?)<\/script>/i);
   assert.ok(module, "business page should include its account-aware application module");
   const source = module[1].replace(/^\s*import\s+\{[^}]+\}\s+from\s+["'][^"']+["'];\s*/m, "");

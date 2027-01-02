@@ -30,6 +30,13 @@ test("reading room includes original stories, read-aloud and learning exercises"
   for (const script of scripts) new vm.Script(script[1]);
 });
 
+test("privacy notice explains Zahra Business customer data", () => {
+  const privacy = read("privacy.html");
+  assert.match(privacy, /Zahra Business profiles and customer requests/);
+  assert.match(privacy, /Customer requests are not confirmed bookings/);
+  assert.match(privacy, /automatic email notifications are not currently enabled/);
+});
+
 test("Zahra Business page includes owner and customer workflows with parseable module JavaScript", () => {
   const html = read("business.html");
   for (const id of ["business-form", "service-form", "request-list", "business-chat-form", "booking-form", "enquiry-form"]) {

@@ -156,16 +156,15 @@
         finalTranscript = "";
         clearTimeout(silenceTimer);
         if (status) status.textContent = "Sending your words to Zahra…";
+        // Use one listening turn at a time. Android speech recognition can
+        // play audible start/stop tones when it is restarted automatically.
+        // Stop listening after the visitor speaks; they can tap again after
+        // Zahra replies. Spoken replies remain enabled.
+        voiceSessionActive = false;
+        waitingForReply = false;
+        showVoiceState();
         input.value = message;
         form.requestSubmit();
-        // If a server error prevents a spoken reply, resume listening shortly.
-        clearTimeout(restartAfterReplyTimer);
-        restartAfterReplyTimer = setTimeout(() => {
-          if (voiceSessionActive && waitingForReply) {
-            waitingForReply = false;
-            startRecognition();
-          }
-        }, 18000);
         return;
       }
       if (!waitingForReply) {

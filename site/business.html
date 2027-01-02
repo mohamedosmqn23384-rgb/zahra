@@ -24,7 +24,7 @@ main{padding:54px 0 80px}.eyebrow{color:var(--dark);font-size:10px;font-weight:7
 </section>
 <section id="auth-panel" class="panel">
 <h2>Sign in to your business workspace</h2><p class="muted">Use your existing Zahra account. If you do not have one yet, create it on the main Zahra website first.</p>
-<form id="login-form"><div class="grid"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required maxlength="254"></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></div></div><div class="actions"><button class="btn" type="submit">Sign in</button><a class="btn alt" href="/#account-open">Create a Zahra account</a></div><p class="status" id="auth-status" role="status" aria-live="polite"></p></form>
+<form id="login-form"><div class="grid"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required maxlength="254"></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></div></div><div class="actions"><button class="btn" type="submit">Sign in</button><a class="btn alt" href="/">Create a Zahra account on Zahra</a></div><p class="status" id="auth-status" role="status" aria-live="polite"></p></form>
 </section>
 <section id="owner-panel" class="hidden">
 <div class="panel"><div class="chip">Business owner workspace</div><h2 id="owner-heading">Set up your business</h2><p class="muted">Your business is private until you choose to publish it. You can update the details at any time.</p>
@@ -141,7 +141,7 @@ $("business-chat-form").addEventListener("submit", async event => {
   addBusinessChatMessage(question, true);
   $("business-chat-input").value = "";
   try {
-    const response = await fetch("/api/business-chat", {
+    const response = await fetch("https://zahra-ai-live.onrender.com/api/business-chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slug: querySlug, messages: businessConversation.slice(-8) })

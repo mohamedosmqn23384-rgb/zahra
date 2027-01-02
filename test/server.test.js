@@ -154,3 +154,12 @@ test("homepage inline JavaScript parses without syntax errors", () => {
     new vm.Script(match[2], { filename: `homepage-inline-${index + 1}.js` });
   });
 });
+
+
+test("live Stripe checkout stays closed until explicit launch and tax confirmations", () => {
+  const source = require("node:fs").readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
+  assert.match(source, /STRIPE_LIVE_CHECKOUT_ENABLED === "true"/);
+  assert.match(source, /STRIPE_TAX_CONFIGURATION_CONFIRMED === "true"/);
+  assert.match(source, /stripeMode !== "live" \|\| \(stripeLiveCheckoutEnabled && stripeTaxConfigurationConfirmed\)/);
+  assert.match(source, /"automatic_tax\[enabled\]": "true"/);
+});

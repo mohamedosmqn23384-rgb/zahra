@@ -1924,7 +1924,7 @@ html.zahra-reduce-motion *,html.zahra-reduce-motion *::before,html.zahra-reduce-
         let result;
         try {
           if (accountMode === "signup") {
-            result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/" } });
+            result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + (new URLSearchParams(location.search).get("signup") === "1" ? "/business.html" : "/") } });
             if (!result.error) {
               if (!result.data.session) {
                 setAccountMode("signin");

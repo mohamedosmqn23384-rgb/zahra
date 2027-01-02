@@ -173,7 +173,7 @@ async function loadPublic(){
  if(itemsError){say("booking-status","Services could not be loaded.");return;}services=items||[];
  $("public-services").innerHTML=services.length?services.map(s=>'<article class="service"><h3>'+esc(s.name)+'</h3><p>'+esc(s.description||"")+'</p><p>'+(s.price_gbp==null?"Ask for price":"£"+Number(s.price_gbp).toFixed(2))+(s.duration_minutes?" · "+s.duration_minutes+" minutes":"")+'</p></article>').join(""):'<p class="muted">Please contact the business for current services and prices.</p>';
  $("booking-service").innerHTML='<option value="">General appointment or table request</option>'+services.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join("");
- $("booking-date").min=new Date(Date.now()+60*60*1000).toISOString().slice(0,16);
+ const minBookingDate=new Date(Date.now()+60*60*1000);minBookingDate.setMinutes(minBookingDate.getMinutes()-minBookingDate.getTimezoneOffset());$("booking-date").min=minBookingDate.toISOString().slice(0,16);
 }
 $("booking-form").addEventListener("submit",async event=>{event.preventDefault();if(!business)return;const button=event.submitter;button.disabled=true;say("booking-status","Sending your request…");
 const when=new Date($("booking-date").value);if(!Number.isFinite(when.getTime())||when<=new Date()){button.disabled=false;say("booking-status","Please choose a future date and time.");return;}

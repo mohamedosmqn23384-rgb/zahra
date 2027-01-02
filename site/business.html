@@ -120,6 +120,47 @@ $("service-form").addEventListener("submit",async event=>{event.preventDefault()
 $("refresh-dashboard").addEventListener("click",async()=>{try{await loadRequests();say("request-status","Requests refreshed.");}catch(e){say("request-status",e.message);}});
 $("copy-link").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("public-link").href);say("business-status","Public page link copied.");}catch{say("business-status","Copy the link shown above.");}});
 $("sign-out").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
+
+let businessConversation = [];
+function addBusinessChatMessage(message, customer = false) {
+  const el = document.createElement("div");
+  el.className = "assistant-message" + (customer ? " customer" : "");
+  el.textContent = message;
+  $("business-chat-messages").append(el);
+  $("business-chat-messages").scrollTop = $("business-chat-messages").scrollHeight;
+}
+$("business-chat-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const question = $("business-chat-input").value.trim();
+  if (!question || !business) return;
+  const button = event.submitter;
+  button.disabled = true;
+  $("business-chat-input").disabled = true;
+  say("business-chat-status", "Zahra is thinking…");
+  businessConversation.push({ role: "user", content: question });
+  addBusinessChatMessage(question, true);
+  $("business-chat-input").value = "";
+  try {
+    const response = await fetch("/api/business-chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: querySlug, messages: businessConversation.slice(-8) })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The assistant is unavailable.");
+    businessConversation.push({ role: "assistant", content: result.reply });
+    addBusinessChatMessage(result.reply);
+    say("business-chat-status", "");
+  } catch (error) {
+    say("business-chat-status", error.message + " You can also send an enquiry below.");
+    businessConversation.pop();
+  } finally {
+    button.disabled = false;
+    $("business-chat-input").disabled = false;
+    $("business-chat-input").focus();
+  }
+});
+
 async function loadPublic(){
  const {data,error}=await supabase.from("businesses").select("id,name,category,description,public_email,public_phone,address").eq("slug",querySlug).eq("public_enabled",true).single();
  if(error||!data){show("not-found");return;}business=data;

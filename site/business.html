@@ -40,7 +40,7 @@ main{padding:54px 0 80px}.eyebrow{color:var(--dark);font-size:10px;font-weight:7
 </div>
 <div class="panel"><h2 id="offerings-heading">Your services and products</h2><p class="muted">Add the services, treatments, menu options or products you want customers to ask about.</p>
 <form id="service-form"><div class="grid"><div class="field"><label for="service-name">Name</label><input id="service-name" required maxlength="120" placeholder="e.g. Wash, cut and finish"></div><div class="field"><label for="service-price">Price in pounds (£), optional</label><input id="service-price" type="number" min="0" max="999999" step="0.01" placeholder="e.g. 35"></div></div><div class="grid"><div class="field"><label for="service-duration">Duration in minutes, optional</label><input id="service-duration" type="number" min="5" max="600" step="5" placeholder="e.g. 45"></div><div class="field"><label for="service-description">Description</label><input id="service-description" maxlength="600" placeholder="A short explanation"></div></div><button class="btn" type="submit" id="add-service">Add to your page</button><p class="status" id="service-status" role="status" aria-live="polite"></p></form><div id="service-list"></div></div>
-<div class="panel"><h2>Customer requests</h2><p class="muted">Review appointment, table and customer enquiries here. Confirm requests yourself after checking your real diary and availability.</p><div id="request-list"><p class="muted">Your requests will appear here.</p></div><p class="status" id="request-status" role="status" aria-live="polite"></p></div>
+<div class="panel"><h2>Customer requests</h2><p class="muted">Review customer requests here. New requests appear in this dashboard; automatic email alerts are not enabled yet. Confirm requests yourself after checking your real diary and availability.</p><div id="request-list"><p class="muted">Your requests will appear here.</p></div><p class="status" id="request-status" role="status" aria-live="polite"></p></div>
 <div class="actions"><button class="btn alt" type="button" id="refresh-dashboard">Refresh requests</button><button class="btn alt" type="button" id="sign-out">Sign out</button></div>
 </section>
 <section id="public-panel" class="hidden">
@@ -48,7 +48,7 @@ main{padding:54px 0 80px}.eyebrow{color:var(--dark);font-size:10px;font-weight:7
 <div class="panel"><h2>Ask Zahra</h2><p class="muted">Ask about this business and its published services. Zahra will only use information the business has provided.</p><div class="assistant-box"><div class="assistant-messages" id="business-chat-messages" aria-live="polite"><div class="assistant-message">Hello! I can help answer questions about this business. What would you like to know?</div></div><form class="assistant-form" id="business-chat-form"><input id="business-chat-input" maxlength="800" required placeholder="Ask a question…" aria-label="Ask Zahra about this business"><button class="btn small" type="submit">Ask</button></form><p class="assistant-status" id="business-chat-status" role="status"></p></div></div>
 <div class="panel"><h2>Services and products</h2><div id="public-services"></div></div>
 <div class="grid">
-<div class="panel"><h2>Request an appointment or table</h2><p class="muted">This sends a request to the business. It is not confirmed until the owner replies.</p><form id="booking-form">
+<div class="panel" id="booking-panel"><h2 id="booking-panel-title">Request an appointment or table</h2><p class="muted">This sends a request to the business. It is not confirmed until the owner replies.</p><form id="booking-form">
 <div class="field"><label for="booking-service">Service or request type</label><select id="booking-service" required></select></div>
 <div class="field"><label for="booking-date">Preferred date and time</label><input id="booking-date" type="datetime-local" required></div>
 <div class="field"><label for="booking-name">Your name</label><input id="booking-name" required maxlength="120" autocomplete="name"></div>
@@ -57,7 +57,7 @@ main{padding:54px 0 80px}.eyebrow{color:var(--dark);font-size:10px;font-weight:7
 <div class="field"><label for="booking-note">Anything else? (optional)</label><textarea id="booking-note" maxlength="1000"></textarea></div>
 <button class="btn" type="submit">Send request</button><p class="status" id="booking-status" role="status" aria-live="polite"></p>
 </form></div>
-<div class="panel"><h2>Ask a question</h2><p class="muted">Send the business a message about its services, products or opening hours.</p><form id="enquiry-form">
+<div class="panel" id="enquiry-panel"><h2 id="enquiry-panel-title">Ask a question</h2><p class="muted">Send the business a message about its services, products or opening hours.</p><form id="enquiry-form">
 <div class="field"><label for="enquiry-name">Your name</label><input id="enquiry-name" required maxlength="120" autocomplete="name"></div>
 <div class="field"><label for="enquiry-email">Your email</label><input id="enquiry-email" type="email" required maxlength="254" autocomplete="email"></div>
 <div class="field"><label for="enquiry-subject">Subject</label><input id="enquiry-subject" maxlength="160"></div>
@@ -166,6 +166,8 @@ async function loadPublic(){
  if(error||!data){show("not-found");return;}business=data;
  show("public-panel");show("auth-panel",false);
  $("public-name").textContent=data.name;$("public-description").textContent=data.description||"Welcome. Ask us a question or send a request below.";
+ const categoryLabels={shop:"Ask about a product",restaurant:"Request a table",salon:"Request an appointment",other:"Send a request"};
+ show("booking-panel",data.category!=="shop");$("booking-panel-title").textContent=categoryLabels[data.category]||"Send a request";$("enquiry-panel-title").textContent=data.category==="shop"?"Ask about a product":"Ask a question";
  $("public-contact").textContent=[data.address,data.public_phone,data.public_email].filter(Boolean).join(" · ");
  const {data:items,error:itemsError}=await supabase.from("business_services").select("*").eq("business_id",data.id).eq("active",true).order("name");
  if(itemsError){say("booking-status","Services could not be loaded.");return;}services=items||[];

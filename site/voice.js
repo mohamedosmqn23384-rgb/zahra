@@ -233,8 +233,8 @@
     if (base === "en") {
       const british = voices.filter(voice => /^en-GB(-|$)/i.test(voice.lang || ""));
       const african = voices.filter(voice => /^en-(ke|za|ng|gh|zw|ug|tz)(-|$)/i.test(voice.lang || ""));
-      const natural = /natural|neural|enhanced/i;
-      const gentle = /female|woman|samantha|victoria|zira|susan|karen|moira|tessa|serena|kate|libby|hannah/i;
+      const natural = /natural|neural|enhanced|online/i;
+      const gentle = /female|woman|samantha|victoria|zira|susan|karen|moira|tessa|serena|kate|libby|hannah|sonia/i;
       // Prefer a natural-sounding British voice, then a natural African-English
       // voice if the device has one. Fall back gracefully to installed voices.
       const preferred = british.find(voice => natural.test(voice.name) && gentle.test(voice.name))
@@ -359,8 +359,11 @@
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = detectReplyLanguage(cleanText) || lang || language.value;
-    utterance.rate = 0.94;
-    utterance.pitch = 1.0;
+    // A slightly slower pace and softer pitch give installed voices a
+    // calmer delivery. The actual timbre still depends on the visitor's device.
+    utterance.rate = 0.91;
+    utterance.pitch = 1.04;
+    utterance.volume = 0.94;
     const voice = chooseVoice(utterance.lang);
     if (voice) utterance.voice = voice;
     utterance.onstart = () => setSpeaking(true);

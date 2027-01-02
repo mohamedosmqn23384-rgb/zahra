@@ -80,13 +80,11 @@
     .tools #voice-input::before { content:"🎙";font-size:18px; }
     .tools #voice-input:hover { background:#d85d3b;transform:translateY(-1px); }
     .tools #voice-input.is-listening {
-      background:#a9342e;box-shadow:0 0 0 5px #e9684340;
-      animation:zahra-mic-pulse 1.25s ease-in-out infinite;
+      background:#a9342e;box-shadow:0 0 0 4px #e9684340;
     }
     .tools #voice-input.is-listening::before { content:"●";font-size:13px; }
     .tools #voice-input:disabled { opacity:.65;cursor:not-allowed; }
-    @keyframes zahra-mic-pulse { 50% { box-shadow:0 0 0 9px #e9684320; } }
-    @media(prefers-reduced-motion:reduce) { .tools #voice-input { animation:none;transition:none; } }
+    @media(prefers-reduced-motion:reduce) { .tools #voice-input { transition:none; } }
   `;
   document.head.append(voiceStyle);
 
@@ -179,10 +177,15 @@
     try {
       recognition.start();
     } catch {
+      // Some mobile browsers reject a microphone start. Repeated automatic
+      // retries can trigger repeated system tones, so stop and ask for a tap.
       listening = false;
       recognition = null;
+      voiceSessionActive = false;
+      waitingForReply = false;
       clearTimeout(restartTimer);
-      restartTimer = setTimeout(startRecognition, 900);
+      showVoiceState();
+      if (status) status.textContent = "The microphone could not start. Tap Start hands-free to try again.";
     }
   }
 

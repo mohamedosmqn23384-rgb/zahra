@@ -52,4 +52,7 @@ test("voice controller parses and avoids rapid microphone retry loops", () => {
   assert.match(voice, /The microphone could not start\. Tap Start hands-free to try again\./);
   assert.doesNotMatch(voice, /setTimeout\(startRecognition,\s*900\)/);
   assert.doesNotMatch(voice, /zahra-mic-pulse/);
+  assert.match(voice, /utterance\.rate = 0\.91/);
+  assert.match(voice, /utterance\.pitch = 1\.04/);
+  assert.match(voice, /utterance\.volume = 0\.94/);
 });
